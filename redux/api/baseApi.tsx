@@ -57,6 +57,7 @@ export const api = createApi({
     'tourPlans',
     'countryHierarchyLevels',
     'countryHierarchyNodes',
+    'approvalWorkflows',
   ],
 });
 

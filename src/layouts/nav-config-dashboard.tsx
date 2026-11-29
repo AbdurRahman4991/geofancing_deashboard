@@ -100,30 +100,10 @@ export const navData = [
 
   children: [
     {
-      title: 'Roles',
-      path: '/roles',
+      title: 'Approval-workflows',
+      path: '/approval-workflows',
       icon: icon('ic-analytics'),
-    },
-    {
-      title: 'Assign Roles',
-      path: '/roles/assign-role',
-      icon: icon('ic-analytics'),
-    },
-    {
-      title: 'Assigned Roles List',
-      path: '/roles/assign-role-list',
-      icon: icon('ic-analytics'),
-    },
-    {
-      title: 'Permissions',
-      path: '/permissions',
-      icon: icon('ic-analytics'),
-    },
-    {
-      title: 'Assign Permissions',
-      path: '/permissions/assign-permission',
-      icon: icon('ic-analytics'),
-    },
+    }    
     ],
   }, 
  

@@ -107,6 +107,10 @@ export const CountryNode = lazy(() => import('src/sections/hierarchy/country-hie
 export const CreatCountryNode = lazy(() => import('src/sections/hierarchy/country-hiearchy/node/view/create-hiearchy-node'));
 export const EdiCountryNode = lazy(() => import('src/sections/hierarchy/country-hiearchy/node/view/update-hiearchy-node'));
 
+export const ApprovalWorkflows = lazy(() => import('src/sections/approval/view/view-approval-workflows'));
+export const CreatApprovalWorkflows = lazy(() => import('src/sections/approval/view/create-approval-workflows'));
+export const EdiApprovalWorkflows = lazy(() => import('src/sections/approval/view/update-approval-workflows'));
+
 
 export const SignInPage = lazy(() => import('src/pages/sign-in'));
 export const ProductsPage = lazy(() => import('src/pages/products'));
@@ -158,37 +162,29 @@ export const routesSection: RouteObject[] = [
           { path: 'permissions/edit-permission/:id', element: <EditPermission /> },
           { path: 'permissions/assign-permission', element: <AssignPermission /> },
           { path: 'dashboard', element: <DashboardPage /> },
-
           { path: 'employee', element: <Employee /> },
           { path: 'employee/create-employee', element: <CreateEmployee /> },
           { path: 'employee/edit-employee/:id', element: <EditEmployee /> },
-
           { path: 'users', element: <User /> },
           { path: 'users/create-user', element: <CreateUser /> },
           { path: 'users/edit-user/:id', element: <EditUser /> },
-
           { path: 'company', element: <CompanyPage /> },
           { path: 'company/create-company', element: <CompanyCreate /> },
           { path: 'company/edit-company/:id', element: <CompanyEdit /> },
-
           { path: 'department', element: <Department /> },
           { path: 'department/create-department', element: <DepartmentCreate /> },
           { path: 'department/edit-department/:id', element: <DepartmentEdit /> },          
-
           { path: 'geofench', element: <GeoenchPage /> },
           { path: 'geofench/create-geofench', element: <GeofenchCreate /> },
           { path: 'geofench/edit-geofench/:id', element: <GeofenchEdit /> },
-
           { path: 'attendance', element: <AttendancePage /> },
           { path: 'attendance/edit/:id', element: <AttendanceEdit /> },
           { path: 'attendance-role', element: <AttendanceRolePage /> },
           { path: 'create/attendance-role', element: <AttendanceRoleCreate /> },
           { path: 'edit/attendance-role/:id', element: <AttendanceRoleEdit /> },
-
           { path: 'employee-location', element: <EmployeeTrackingPage /> },
           { path: 'employee-location-map', element: <EmployeeTrackingMap /> },
           { path: 'employee-live-location', element: <EmployeeLiveLocation /> },
-
           { path: 'hierarchy/level', element: <Level /> },
           { path: 'hierarchy/create-level', element: <CreateLevel /> },
           { path: 'hierarchy/edit-level/:id', element: <EditLevel /> },
@@ -198,7 +194,6 @@ export const routesSection: RouteObject[] = [
           { path: 'assign-node', element: <AssignNode /> },
           { path: 'create/assign-node', element: <CreateAssignNode /> },
           { path: 'edit/assign-node/:id', element: <EditAssignNode /> },
-
           { path: 'category', element: <Category /> },
           { path: 'create/category', element: <CreateCategory /> },
           { path: 'edit/edit-category/:id', element: <EditCategory /> },
@@ -239,6 +234,11 @@ export const routesSection: RouteObject[] = [
           { path: 'country-hiearchy-node', element: <CountryNode /> },
           { path: 'create/country-hiearchy-node', element: <CreatCountryNode /> },
           { path: 'edit/country-hiearchy-node/:id', element: <EdiCountryNode /> },
+          { path: 'approval-workflows', element: <ApprovalWorkflows /> },
+          { path: 'create/approval-workflows', element: <CreatApprovalWorkflows /> },
+          { path: 'edit/approval-workflows/:id', element: <EdiApprovalWorkflows /> },
+
+
 
 
           { path: 'products', element: <ProductsPage /> },
