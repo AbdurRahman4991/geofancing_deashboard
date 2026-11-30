@@ -62,6 +62,7 @@ export const api = createApi({
     'menus',
     'menuPermissions',
     'companyModules',
+    'designations',
   ],
 });
 

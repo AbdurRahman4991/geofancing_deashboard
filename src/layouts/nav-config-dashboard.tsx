@@ -36,7 +36,12 @@ export const navData = [
           title: 'Department',
           path: '/department',
           icon: icon('ic-user'),
-        },                      
+        },
+        {
+          title: 'Designation',
+          path: '/designation',
+          icon: icon('ic-user'),
+        },                              
         {
           title: 'Employee',
           path: '/employee',
@@ -84,11 +89,6 @@ export const navData = [
       title: 'Company module',
       path: '/company-module',
       icon: icon('ic-analytics'),
-    },
-    {
-      title: 'Roles',
-      path: '/roles',
-      icon: icon('ic-analytics'),
     },        
     {
       title: 'Roles',
@@ -115,11 +115,8 @@ export const navData = [
       path: '/permissions/assign-permission',
       icon: icon('ic-analytics'),
     },
-
-
     ],
-  }, 
-  
+  },   
   {
     title: 'Approval',
     path: '/approval',
@@ -162,26 +159,21 @@ export const navData = [
       },        
      ],
    },   
-
   {
     title: 'Tour plan',
     path: '/tour-plan',
     icon: icon('ic-analytics'),
   }, 
-
   {
     title: 'Market',
     path: '/geofench',
     icon: icon('ic-cart'),
-
   },
   {
     title: 'Order',
     path: '/order',
     icon: icon('ic-cart'),
-
   },  
-
   {
     title: 'Product',
     path: '/product',
@@ -232,11 +224,10 @@ export const navData = [
       
     ],
   }, 
-{
+  {
     title: 'Report',
     path: '/report',
     icon: icon('ic-analytics'),
-
   children: [
     {
       title: 'Employee Report',
