@@ -20,6 +20,7 @@ export const EditEmployee = lazy(() => import('src/sections/employee/view/update
 export const User = lazy(() => import('src/pages/users'));
 export const CreateUser = lazy(() => import('src/sections/users/view/create_user'));
 export const EditUser = lazy(() => import('src/sections/users/view/update_user'));
+
 export const CompanyPage = lazy(()=>import('src/pages/company'));
 export const CompanyCreate = lazy(() => import('src/sections/company/view/company-create-view'));
 export const CompanyEdit = lazy(() => import('src/sections/company/view/company-update-view'));
@@ -31,6 +32,22 @@ export const DepartmentEdit = lazy(() => import('src/sections/department/view/up
 export const Designation = lazy(()=>import('src/pages/designation'));
 export const DesignationCreate = lazy(() => import('src/sections/designation/view/create-designation'));
 export const DesignationEdit = lazy(() => import('src/sections/designation/view/update-designation'));
+
+export const Division = lazy(()=>import('src/pages/designation'));
+export const DivisionCreate = lazy(() => import('src/sections/designation/view/create-designation'));
+export const DivisionEdit = lazy(() => import('src/sections/designation/view/update-designation'));
+
+export const Section = lazy(()=>import('src/pages/designation'));
+export const SectionCreate = lazy(() => import('src/sections/designation/view/create-designation'));
+export const SectionEdit = lazy(() => import('src/sections/designation/view/update-designation'));
+
+export const BuisnessUnit = lazy(()=>import('src/pages/designation'));
+export const BuisnessUnitCreate = lazy(() => import('src/sections/designation/view/create-designation'));
+export const BuisnessUnitEdit = lazy(() => import('src/sections/designation/view/update-designation'));
+
+export const NatureOfEmployment = lazy(()=>import('src/pages/designation'));
+export const NatureOfEmploymentCreate = lazy(() => import('src/sections/designation/view/create-designation'));
+export const NatureOfEmploymentEdit = lazy(() => import('src/sections/designation/view/update-designation'));
 
 export const GeoenchPage = lazy(()=>import('src/pages/geofench'));
 
@@ -113,16 +130,20 @@ export const EdiProductStock = lazy(() => import('src/sections/product/product-s
 export const ProductPrice = lazy(()=> import('src/sections/product/product-price/view/view-product-price'));
 export const CreatProductPrice = lazy(() => import('src/sections/product/product-price/view/create-product-price'));
 export const EdiProductPrice = lazy(() => import('src/sections/product/product-price/view/update-product-price'));
+
 export const Catalog = lazy(() => import('src/sections/product/new-product/view/catalog'));
+
 export const DailyOrderSummary = lazy(() => import('src/sections/report/daily-order-summary'));
 export const DailyAttendanceReport = lazy(() => import('src/sections/report/employee-report'));
 export const EmployeeAttendanceSummary = lazy(() => import('src/sections/report/employee-attendance-summary'));
 export const EmployeeVisitReport = lazy(() => import('src/sections/report/employee-visit-report'));
 export const MonthlyPerformanceReport = lazy(() => import('src/sections/report/monthly-performance-report'));
 export const GeofenceMapReport = lazy(() => import('src/sections/report/geofence-map-report'));
+
 export const Order = lazy(()=> import('src/sections/product/order/view/order-view'));
 export const CreatOrder = lazy(() => import('src/sections/product/product-price/view/create-product-price'));
 export const EdiOrder = lazy(() => import('src/sections/product/product-price/view/update-product-price'));
+
 export const TourPlan = lazy(() => import('src/sections/toure-plan/view/view-toure-plan'));
 export const CreatTourPlan = lazy(() => import('src/sections/toure-plan/view/create-toure-plan'));
 export const EdiTourPlan = lazy(() => import('src/sections/toure-plan/view/update-toure-plan'));
@@ -217,9 +238,11 @@ export const routesSection: RouteObject[] = [
           { path: 'employee', element: <Employee /> },
           { path: 'employee/create-employee', element: <CreateEmployee /> },
           { path: 'employee/edit-employee/:id', element: <EditEmployee /> },
+
           { path: 'users', element: <User /> },
           { path: 'users/create-user', element: <CreateUser /> },
           { path: 'users/edit-user/:id', element: <EditUser /> },
+
           { path: 'company', element: <CompanyPage /> },
           { path: 'company/create-company', element: <CompanyCreate /> },
           { path: 'company/edit-company/:id', element: <CompanyEdit /> },
@@ -231,48 +254,76 @@ export const routesSection: RouteObject[] = [
           { path: 'designation', element: <Designation /> },
           { path: 'designation/create-designation', element: <DesignationCreate /> },
           { path: 'designation/edit-designation/:id', element: <DesignationEdit /> },
+
+          { path: 'division', element: <Division /> },
+          { path: 'division/create-division', element: <DivisionCreate /> },
+          { path: 'division/edit-division/:id', element: <DivisionEdit /> },
+          
+          { path: 'section', element: <Section /> },
+          { path: 'section/create-designation', element: <SectionCreate /> },
+          { path: 'section/edit-designation/:id', element: <SectionEdit /> },
+
+          { path: 'buisness-unit', element: <BuisnessUnit /> },
+          { path: 'buisness-unit/create-designation', element: <BuisnessUnitCreate /> },
+          { path: 'buisness-unit/edit-designation/:id', element: <BuisnessUnitEdit /> },
+
+          { path: 'nature-of-employment', element: <NatureOfEmployment /> },
+          { path: 'nature-of-employment/create-nature-of-employment', element: <NatureOfEmploymentCreate /> },
+          { path: 'nature-of-employment/edit-nature-of-employment/:id', element: <NatureOfEmploymentEdit /> },
                     
           { path: 'geofench', element: <GeoenchPage /> },
           { path: 'geofench/create-geofench', element: <GeofenchCreate /> },
           { path: 'geofench/edit-geofench/:id', element: <GeofenchEdit /> },
+
           { path: 'attendance', element: <AttendancePage /> },
           { path: 'attendance/edit/:id', element: <AttendanceEdit /> },
           { path: 'attendance-role', element: <AttendanceRolePage /> },
           { path: 'create/attendance-role', element: <AttendanceRoleCreate /> },
           { path: 'edit/attendance-role/:id', element: <AttendanceRoleEdit /> },
+
           { path: 'employee-location', element: <EmployeeTrackingPage /> },
           { path: 'employee-location-map', element: <EmployeeTrackingMap /> },
           { path: 'employee-live-location', element: <EmployeeLiveLocation /> },
+
           { path: 'hierarchy/level', element: <Level /> },
           { path: 'hierarchy/create-level', element: <CreateLevel /> },
           { path: 'hierarchy/edit-level/:id', element: <EditLevel /> },
           { path: 'hierarchy/node', element: <Node /> },
           { path: 'hierarchy/create-node', element: <CreateNode /> },
-          { path: 'hierarchy/edit-node/:id', element: <EditNode /> },                    
+          { path: 'hierarchy/edit-node/:id', element: <EditNode /> },   
+
           { path: 'assign-node', element: <AssignNode /> },
           { path: 'create/assign-node', element: <CreateAssignNode /> },
           { path: 'edit/assign-node/:id', element: <EditAssignNode /> },
+
           { path: 'category', element: <Category /> },
           { path: 'create/category', element: <CreateCategory /> },
           { path: 'edit/edit-category/:id', element: <EditCategory /> },
+
           { path: 'sub-category', element: <SubCategory /> },
           { path: 'create/sub-category', element: <CreateSubCategory /> },
-          { path: 'edit/edit-sub-category/:id', element: <EditSubCategory /> },      
+          { path: 'edit/edit-sub-category/:id', element: <EditSubCategory /> },
+
           { path: 'brand', element: <Brand /> },
           { path: 'create/brand', element: <CreateBrand /> },
-          { path: 'edit/brand/:id', element: <EditBrand /> },   
+          { path: 'edit/brand/:id', element: <EditBrand /> },
+
           { path: 'unit', element: <Units /> },
           { path: 'create/unit', element: <CreateUnit /> },
-          { path: 'edit/unit/:id', element: <EditUnit /> },    
+          { path: 'edit/unit/:id', element: <EditUnit /> },  
+
           { path: 'product', element: <Product /> },
           { path: 'create/product', element: <CreatProduct /> },
           { path: 'edit/product/:id', element: <EdiProduct /> }, 
+
           { path: 'product-stock', element: <ProductStock /> },
           { path: 'create/product-stock', element: <CreatProductStock /> },
           { path: 'edit/product-stock/:id', element: <EdiProductStock /> },
+
           { path: 'product-price', element: <ProductPrice /> },
           { path: 'create/product-price', element: <CreatProductPrice /> },
           { path: 'edit/product-price/:id', element: <EdiProductPrice /> },
+
           { path: 'catalog', element: <Catalog />},
 
           { path: 'report/daily-order-summary', element: <DailyOrderSummary /> },
@@ -301,9 +352,6 @@ export const routesSection: RouteObject[] = [
           { path: 'approval-workflows', element: <ApprovalWorkflows /> },
           { path: 'create/approval-workflows', element: <CreatApprovalWorkflows /> },
           { path: 'edit/approval-workflows/:id', element: <EdiApprovalWorkflows /> },
-
-
-
 
           { path: 'products', element: <ProductsPage /> },
           { path: 'blog', element: <BlogPage /> },

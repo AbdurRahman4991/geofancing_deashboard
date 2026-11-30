@@ -9,6 +9,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useGetCompanyQuery } from '../../../../redux/service/companySlice';
 import { useGetDepartmentsQuery } from '../../../../redux/service/departmentsSlice';
+import { useGetDesignationsQuery } from '../../../../redux/service/designationSlice';
 
 
 export default function EmployeeCreateView() {
@@ -45,6 +46,11 @@ export default function EmployeeCreateView() {
     { skip: !form.company_id }
   );
   const departments = departmentResponse?.data.data ?? [];
+  const { data: designationResponse, isLoading: designationsLoading } = useGetDesignationsQuery(
+    { page: 1, per_page: 100, company_id: form.company_id ? Number(form.company_id) : undefined, status: 'active' },
+    { skip: !form.company_id }
+  );
+  const designations = designationResponse?.data.data ?? [];
 
   // -------------------------
   // HANDLE INPUT CHANGE
@@ -202,8 +208,8 @@ export default function EmployeeCreateView() {
             value={companies.find((company) => String(company.id) === form.company_id) ?? null}
             loading={companiesLoading}
             onChange={(_, company) => {
-              setForm((previous) => ({ ...previous, company_id: company ? String(company.id) : '', department: '' }));
-              setErrors((previous: any) => ({ ...previous, company_id: '', department: '' }));
+              setForm((previous) => ({ ...previous, company_id: company ? String(company.id) : '', department: '', designation: '' }));
+              setErrors((previous: any) => ({ ...previous, company_id: '', department: '', designation: '' }));
             }}
             getOptionLabel={(company) => company.company_name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
@@ -250,7 +256,22 @@ export default function EmployeeCreateView() {
           />
 
           <TextField name="division" label="Division" value={form.division} onChange={handleChange} />
-          <TextField name="designation" label="Designation" value={form.designation} onChange={handleChange} />
+          <Autocomplete
+            options={designations}
+            value={designations.find((designation) => designation.name === form.designation) ?? null}
+            loading={designationsLoading}
+            disabled={!form.company_id}
+            onChange={(_, designation) => {
+              setForm((previous) => ({ ...previous, designation: designation?.name ?? '' }));
+              setErrors((previous: any) => ({ ...previous, designation: '' }));
+            }}
+            getOptionLabel={(designation) => designation.name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            renderInput={(params) => (
+              <TextField {...params} name="designation" label="Designation" error={!!errors.designation}
+                helperText={errors.designation || (!form.company_id ? 'Select a company first' : undefined)} />
+            )}
+          />
           <TextField name="reporting_person" label="Reporting Person" value={form.reporting_person} onChange={handleChange} />
           <TextField name="email" label="Email" value={form.email} onChange={handleChange} />
           <TextField name="dob" label="Date of Birth" type="date" InputLabelProps={{ shrink: true }} value={form.dob} onChange={handleChange} />

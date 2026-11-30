@@ -41,7 +41,27 @@ export const navData = [
           title: 'Designation',
           path: '/designation',
           icon: icon('ic-user'),
-        },                              
+        },
+        {
+          title: 'Division',
+          path: '/division',
+          icon: icon('ic-user'),
+        },
+        {
+          title: 'Section',
+          path: '/section',
+          icon: icon('ic-user'),
+        },
+        {
+          title: 'Buisness-unit',
+          path: '/buisness-unit',
+          icon: icon('ic-user'),
+        },
+        {
+          title: 'Nature-Of-Employment',
+          path: '/nature-of-employment',
+          icon: icon('ic-user'),
+        },                                                             
         {
           title: 'Employee',
           path: '/employee',
