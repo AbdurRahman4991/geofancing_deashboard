@@ -66,6 +66,31 @@ export const navData = [
 
   children: [
     {
+      title: 'Module',
+      path: '/module',
+      icon: icon('ic-analytics'),
+    },
+    {
+      title: 'Menu',
+      path: '/menu',
+      icon: icon('ic-analytics'),
+    },
+    {
+      title: 'Menu Permission',
+      path: '/menu-permission',
+      icon: icon('ic-analytics'),
+    },
+    {
+      title: 'Company module',
+      path: '/company-module',
+      icon: icon('ic-analytics'),
+    },
+    {
+      title: 'Roles',
+      path: '/roles',
+      icon: icon('ic-analytics'),
+    },        
+    {
       title: 'Roles',
       path: '/roles',
       icon: icon('ic-analytics'),
@@ -90,6 +115,8 @@ export const navData = [
       path: '/permissions/assign-permission',
       icon: icon('ic-analytics'),
     },
+
+
     ],
   }, 
   
@@ -103,7 +130,7 @@ export const navData = [
       title: 'Approval-workflows',
       path: '/approval-workflows',
       icon: icon('ic-analytics'),
-    }    
+    },    
     ],
   }, 
  

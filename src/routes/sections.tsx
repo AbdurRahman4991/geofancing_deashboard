@@ -27,22 +27,43 @@ export const Department = lazy(()=>import('src/pages/department'));
 export const DepartmentCreate = lazy(() => import('src/sections/department/view/create-department'));
 export const DepartmentEdit = lazy(() => import('src/sections/department/view/update-department'));
 export const GeoenchPage = lazy(()=>import('src/pages/geofench'));
+
+export const Module = lazy(()=> import('src/sections/module/view/view-module'));
+export const CreateModule = lazy(() => import('../sections/module/view/create-module'));
+export const EditModule = lazy(() => import('../sections/module/view/update-module'));
+
+export const Menu = lazy(()=> import('src/sections/menu/view/view-menu'));
+export const CreateMenu = lazy(() => import('../sections/menu/view/create-menu'));
+export const EditMenu = lazy(() => import('../sections/menu/view/update-menu'));
+
+export const MenuPermission = lazy(()=> import('src/sections/menu-permission/view/view-menu-permission'));
+export const CreateMenuPermission = lazy(() => import('../sections/menu-permission/view/create-menu-permission'));
+export const EditMenuPermission = lazy(() => import('../sections/menu-permission/view/update-menu-permission'));
+
+export const CompanyModule = lazy(()=> import('src/sections/company-module/view/view-company-module'));
+export const CreateCompanyModule = lazy(() => import('../sections/company-module/view/create-company-module'));
+export const EditCompanyModule = lazy(() => import('../sections/company-module/view/update-company-module'));
+
 export const RolePage = lazy(() => import('src/pages/roles'));
 export const CreateRole = lazy(() => import('src/sections/roles/view/create_role'));
 export const EditRole = lazy(() => import('src/sections/roles/view/update_role'));
 export const AssignRole = lazy(() => import('src/sections/roles/view/assign_role'));
 export const AssignRoleList = lazy(() => import('src/sections/roles/view/assign-role-list'));
+
 export const Permissions = lazy(() => import('src/pages/permissions'));
 export const CreatePermission = lazy(() => import('src/sections/permissions/view/create_permission'));
 export const EditPermission = lazy(() => import('src/sections/permissions/view/update_permission'));
 export const AssignPermission = lazy(() => import('src/sections/permissions/view/permission_assign'));
+
 export const GeofenchCreate = lazy(() => import('src/sections/geofench/view/create_gefench'));
 export const GeofenchEdit = lazy(() => import('src/sections/geofench/view/update_geofench'));
+
 export const AttendancePage = lazy(()=>import('src/pages/attendance'))
 export const AttendanceEdit = lazy(() => import('src/sections/attendance/view/update_user'));
 export const AttendanceRolePage = lazy(()=>import('src/pages/attendance-roles'))
 export const AttendanceRoleCreate = lazy(()=>import('src/sections/attendance-roles/view/create-attendance-role'))
 export const AttendanceRoleEdit = lazy(()=>import('src/sections/attendance-roles/view/update-attendance-role'))
+
 export const EmployeeTrackingPage = lazy(()=>import('src/pages/employee-location'))
 export const EmployeeTrackingMap = lazy(()=> import('src/pages/employee-location-map-view'))
 export const EmployeeLiveLocation = lazy(()=> import('src/pages/employee-live-location-view'))
@@ -50,6 +71,7 @@ export const EmployeeLiveLocation = lazy(()=> import('src/pages/employee-live-lo
 export const Level = lazy(()=> import('src/sections/hierarchy/level/view/view-level'));
 export const CreateLevel = lazy(() => import('../sections/hierarchy/level/view/create-level'));
 export const EditLevel = lazy(() => import('../sections/hierarchy/level/view/update-level'));
+
 export const Node = lazy(()=> import('src/sections/hierarchy/node/view/node-view'));
 export const CreateNode = lazy(() => import('../sections/hierarchy/node/view/create-node'));
 export const EditNode = lazy(() => import('../sections/hierarchy/node/view/update-node'));
@@ -157,10 +179,34 @@ export const routesSection: RouteObject[] = [
           { path: 'roles/edit-role/:id', element: <EditRole /> },
           { path: 'roles/assign-role', element: <AssignRole /> },
           { path: 'roles/assign-role-list', element: <AssignRoleList /> },
+
+          { path: 'users', element: <User /> },
+          { path: 'users/create-user', element: <CreateUser /> },
+          { path: 'users/edit-user/:id', element: <EditUser /> },
+
+          { path: 'module', element: <Module /> },
+          { path: 'module/create-module', element: <CreateModule /> },
+          { path: 'module/edit-module/:id', element: <EditModule /> },
+
+          { path: 'menu', element: <Menu /> },
+          { path: 'menu/create-module', element: <CreateMenu /> },
+          { path: 'menu/edit-module/:id', element: <EditMenu /> },
+
+          { path: 'menu-permission', element: <MenuPermission /> },
+          { path: 'menu-permission/create-menu-permission', element: <CreateMenuPermission /> },
+          { path: 'menu-permission/edit-menu-permission/:id', element: <EditMenuPermission /> },
+
+          { path: 'company-module', element: <CompanyModule /> },
+          { path: 'company-module/create-company-module', element: <CreateCompanyModule /> },
+          { path: 'company-module/edit-company-module/:id', element: <EditCompanyModule /> },                    
+
+
+
           { path: 'permissions', element: <Permissions /> },
           { path: 'permissions/create-permission', element: <CreatePermission /> },
           { path: 'permissions/edit-permission/:id', element: <EditPermission /> },
           { path: 'permissions/assign-permission', element: <AssignPermission /> },
+
           { path: 'dashboard', element: <DashboardPage /> },
           { path: 'employee', element: <Employee /> },
           { path: 'employee/create-employee', element: <CreateEmployee /> },
@@ -216,24 +262,30 @@ export const routesSection: RouteObject[] = [
           { path: 'create/product-price', element: <CreatProductPrice /> },
           { path: 'edit/product-price/:id', element: <EdiProductPrice /> },
           { path: 'catalog', element: <Catalog />},
+
           { path: 'report/daily-order-summary', element: <DailyOrderSummary /> },
           { path: 'report/daily-attendance-report', element: <DailyAttendanceReport /> },
           { path: 'report/employee-attendance-summary', element: <EmployeeAttendanceSummary /> },
           { path: 'report/employee-visit-report', element: <EmployeeVisitReport /> },
           { path: 'report/monthly-performance-report', element: <MonthlyPerformanceReport /> },
           { path: 'report/geofence-map', element: <GeofenceMapReport /> },
+
           { path: 'order', element: <Order /> },
           { path: 'create/order', element: <CreatOrder /> },
-          { path: 'edit/order/:id', element: <EdiOrder /> },          
+          { path: 'edit/order/:id', element: <EdiOrder /> }, 
+
           { path: 'tour-plan', element: <TourPlan /> },
           { path: 'create/tour-plan', element: <CreatTourPlan /> },
-          { path: 'edit/tour-plan/:id', element: <EdiTourPlan /> },          
+          { path: 'edit/tour-plan/:id', element: <EdiTourPlan /> }, 
+
           { path: 'country-hiearchy-lavel', element: <CountryLavel /> },
           { path: 'create/country-hiearchy-lavel', element: <CreatCountryLavel /> },
-          { path: 'edit/country-hiearchy-lavel/:id', element: <EdiCountryLavel /> },  
+          { path: 'edit/country-hiearchy-lavel/:id', element: <EdiCountryLavel /> },
+
           { path: 'country-hiearchy-node', element: <CountryNode /> },
           { path: 'create/country-hiearchy-node', element: <CreatCountryNode /> },
           { path: 'edit/country-hiearchy-node/:id', element: <EdiCountryNode /> },
+
           { path: 'approval-workflows', element: <ApprovalWorkflows /> },
           { path: 'create/approval-workflows', element: <CreatApprovalWorkflows /> },
           { path: 'edit/approval-workflows/:id', element: <EdiApprovalWorkflows /> },
