@@ -33,21 +33,21 @@ export const Designation = lazy(()=>import('src/pages/designation'));
 export const DesignationCreate = lazy(() => import('src/sections/designation/view/create-designation'));
 export const DesignationEdit = lazy(() => import('src/sections/designation/view/update-designation'));
 
-export const Division = lazy(()=>import('src/pages/designation'));
-export const DivisionCreate = lazy(() => import('src/sections/designation/view/create-designation'));
-export const DivisionEdit = lazy(() => import('src/sections/designation/view/update-designation'));
+export const Division = lazy(()=>import('src/pages/division'));
+export const DivisionCreate = lazy(() => import('src/sections/hris/division/view/create-division'));
+export const DivisionEdit = lazy(() => import('src/sections/hris/division/view/update-division'));
 
-export const Section = lazy(()=>import('src/pages/designation'));
-export const SectionCreate = lazy(() => import('src/sections/designation/view/create-designation'));
-export const SectionEdit = lazy(() => import('src/sections/designation/view/update-designation'));
+export const Section = lazy(()=>import('src/pages/section'));
+export const SectionCreate = lazy(() => import('src/sections/hris/section/view/create-section'));
+export const SectionEdit = lazy(() => import('src/sections/hris/section/view/update-section'));
 
-export const BuisnessUnit = lazy(()=>import('src/pages/designation'));
-export const BuisnessUnitCreate = lazy(() => import('src/sections/designation/view/create-designation'));
-export const BuisnessUnitEdit = lazy(() => import('src/sections/designation/view/update-designation'));
+export const BuisnessUnit = lazy(()=>import('src/pages/buisness-unit'));
+export const BuisnessUnitCreate = lazy(() => import('src/sections/hris/buisness-unit/view/create-buisness-unit'));
+export const BuisnessUnitEdit = lazy(() => import('src/sections/hris/buisness-unit/view/update-buisness-unit'));
 
-export const NatureOfEmployment = lazy(()=>import('src/pages/designation'));
-export const NatureOfEmploymentCreate = lazy(() => import('src/sections/designation/view/create-designation'));
-export const NatureOfEmploymentEdit = lazy(() => import('src/sections/designation/view/update-designation'));
+export const NatureOfEmployment = lazy(()=>import('src/pages/nature-of-employment'));
+export const NatureOfEmploymentCreate = lazy(() => import('src/sections/hris/nature-of-employment/view/create-nature-of-employment'));
+export const NatureOfEmploymentEdit = lazy(() => import('src/sections/hris/nature-of-employment/view/update-nature-of-employment'));
 
 export const GeoenchPage = lazy(()=>import('src/pages/geofench'));
 
@@ -260,12 +260,12 @@ export const routesSection: RouteObject[] = [
           { path: 'division/edit-division/:id', element: <DivisionEdit /> },
           
           { path: 'section', element: <Section /> },
-          { path: 'section/create-designation', element: <SectionCreate /> },
-          { path: 'section/edit-designation/:id', element: <SectionEdit /> },
+           { path: 'section/create-section', element: <SectionCreate /> },
+           { path: 'section/edit-section/:id', element: <SectionEdit /> },
 
           { path: 'buisness-unit', element: <BuisnessUnit /> },
-          { path: 'buisness-unit/create-designation', element: <BuisnessUnitCreate /> },
-          { path: 'buisness-unit/edit-designation/:id', element: <BuisnessUnitEdit /> },
+          { path: 'buisness-unit/create-buisness-unit', element: <BuisnessUnitCreate /> },
+          { path: 'buisness-unit/edit-buisness-unit/:id', element: <BuisnessUnitEdit /> },
 
           { path: 'nature-of-employment', element: <NatureOfEmployment /> },
           { path: 'nature-of-employment/create-nature-of-employment', element: <NatureOfEmploymentCreate /> },

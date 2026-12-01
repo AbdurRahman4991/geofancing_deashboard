@@ -7,7 +7,7 @@ import { NatureOfEmploymentView } from 'src/sections/hris/nature-of-employment/v
 export default function Page() {
   return (
     <>
-      <title>{`NatureOfEmploymentView - ${CONFIG.appName}`}</title>
+      <title>{`Nature of Employment - ${CONFIG.appName}`}</title>
       <NatureOfEmploymentView />
     </>
   );
