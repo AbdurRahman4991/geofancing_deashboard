@@ -49,7 +49,7 @@ function unwrapDivision(response: { data?: Division } | Division): Division {
 
 export const divisionService = api.injectEndpoints({
   endpoints: (builder) => ({
-    getDivisions: builder.query<DivisionListResponse, { page?: number } | void>({
+    getDivisions: builder.query<DivisionListResponse, { page?: number; per_page?: number } | void>({
       query: (params) => ({ url: 'divisions', params: params || undefined }),
       providesTags: ['divisions'],
     }),

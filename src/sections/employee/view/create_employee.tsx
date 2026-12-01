@@ -10,6 +10,10 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useGetCompanyQuery } from '../../../../redux/service/companySlice';
 import { useGetDepartmentsQuery } from '../../../../redux/service/departmentsSlice';
 import { useGetDesignationsQuery } from '../../../../redux/service/designationSlice';
+import { useGetSectionsQuery } from '../../../../redux/service/sectionService';
+import { useGetDivisionsQuery } from '../../../../redux/service/divisionService';
+import { useGetBusinessUnitsQuery } from '../../../../redux/service/businessUnitService';
+import { useGetNatureOfEmploymentsQuery } from '../../../../redux/service/natureOfEmploymentService';
 
 
 export default function EmployeeCreateView() {
@@ -27,16 +31,16 @@ export default function EmployeeCreateView() {
     employee_id: '',
     phone: '',
     company_id: '',
-    nature_of_employment: '',
-    department: '',
-    unit: '',
+    nature_of_employment_id: '',
+    department_id: '',
+    unit_id: '',
     date_of_joining: '',
-    division: '',
-    designation: '',
-    reporting_person: '',
+    division_id: '',
+    designation_id: '',
+    reporting_person_id: '',
     email: '',
     dob: '',
-    section_info: '',
+    section_id: '',
     status: 'active',
   });
 
@@ -51,6 +55,14 @@ export default function EmployeeCreateView() {
     { skip: !form.company_id }
   );
   const designations = designationResponse?.data.data ?? [];
+  const { data: sectionsResponse, isLoading: sectionsLoading } = useGetSectionsQuery({ page: 1, per_page: 100 });
+  const sections = (sectionsResponse?.data.data ?? []).filter((section) => section.company_id === Number(form.company_id));
+  const { data: divisionsResponse, isLoading: divisionsLoading } = useGetDivisionsQuery({ page: 1, per_page: 100 });
+  const divisions = (divisionsResponse?.data.data ?? []).filter((division) => division.company_id === Number(form.company_id));
+  const { data: businessUnitsResponse, isLoading: businessUnitsLoading } = useGetBusinessUnitsQuery({ page: 1, per_page: 100 });
+  const businessUnits = (businessUnitsResponse?.data.data ?? []).filter((unit) => unit.company_id === Number(form.company_id));
+  const { data: employmentResponse, isLoading: employmentLoading } = useGetNatureOfEmploymentsQuery({ page: 1, per_page: 100 });
+  const naturesOfEmployment = (employmentResponse?.data.data ?? []).filter((nature) => nature.company_id === Number(form.company_id));
 
   // -------------------------
   // HANDLE INPUT CHANGE
@@ -69,8 +81,8 @@ export default function EmployeeCreateView() {
     if (!form.name.trim()) newErrors.name = 'Name is required';
     if (!form.employee_id.trim()) newErrors.employee_id = 'Employee ID is required';
     if (!form.phone.trim()) newErrors.phone = 'Phone number is required';
-    if (!form.nature_of_employment.trim())
-      newErrors.nature_of_employment = 'Nature of employment is required';
+    if (!form.nature_of_employment_id)
+      newErrors.nature_of_employment_id = 'Nature of employment is required';
     if (!form.date_of_joining)
       newErrors.date_of_joining = 'Joining date is required';
 
@@ -86,7 +98,7 @@ export default function EmployeeCreateView() {
 
     const formData = new FormData();
 
-    Object.entries(form).forEach(([key, value]) => {
+    Object.entries(form).filter(([key]) => key !== 'search').forEach(([key, value]) => {
       formData.append(key, value);
     });
 
@@ -100,16 +112,16 @@ export default function EmployeeCreateView() {
         employee_id: '',
         phone: '',
         company_id: '',
-        nature_of_employment: '',
-        department: '',
-        unit: '',
+        nature_of_employment_id: '',
+        department_id: '',
+        unit_id: '',
         date_of_joining: '',
-        division: '',
-        designation: '',
+        division_id: '',
+        designation_id: '',
         reporting_person: '',
         email: '',
         dob: '',
-        section_info: '',
+        section_id: '',
         status: 'active',
       });
       setErrors({});
@@ -208,8 +220,8 @@ export default function EmployeeCreateView() {
             value={companies.find((company) => String(company.id) === form.company_id) ?? null}
             loading={companiesLoading}
             onChange={(_, company) => {
-              setForm((previous) => ({ ...previous, company_id: company ? String(company.id) : '', department: '', designation: '' }));
-              setErrors((previous: any) => ({ ...previous, company_id: '', department: '', designation: '' }));
+              setForm((previous) => ({ ...previous, company_id: company ? String(company.id) : '', department_id: '', designation_id: '', section_id: '', division_id: '', unit_id: '', nature_of_employment_id: '' }));
+              setErrors((previous: any) => ({ ...previous, company_id: '', department_id: '', designation_id: '', section_id: '', division_id: '', unit_id: '', nature_of_employment_id: '' }));
             }}
             getOptionLabel={(company) => company.company_name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
@@ -218,31 +230,48 @@ export default function EmployeeCreateView() {
             )}
           />
 
-          <TextField
-            name="nature_of_employment"
-            label="Nature of Employment"
-            value={form.nature_of_employment}
-            onChange={handleChange}
-            error={!!errors.nature_of_employment}
-            helperText={errors.nature_of_employment}
+          <Autocomplete
+            options={naturesOfEmployment}
+            value={naturesOfEmployment.find((nature) => String(nature.id) === form.nature_of_employment_id) ?? null}
+            loading={employmentLoading}
+            disabled={!form.company_id}
+            onChange={(_, nature) => {
+              setForm((previous) => ({ ...previous, nature_of_employment_id: nature ? String(nature.id) : '' }));
+              setErrors((previous: any) => ({ ...previous, nature_of_employment_id: '' }));
+            }}
+            getOptionLabel={(nature) => nature.name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            renderInput={(params) => (
+              <TextField {...params} name="nature_of_employment_id" label="Nature of Employment" error={!!errors.nature_of_employment_id}
+                helperText={errors.nature_of_employment_id || (!form.company_id ? 'Select a company first' : undefined)} />
+            )}
           />
 
                     <Autocomplete
             options={departments}
-            value={departments.find((department) => department.name === form.department) ?? null}
+            value={departments.find((department) => String(department.id) === form.department_id) ?? null}
             loading={departmentsLoading}
             disabled={!form.company_id}
             onChange={(_, department) => {
-              setForm((previous) => ({ ...previous, department: department?.name ?? '' }));
-              setErrors((previous: any) => ({ ...previous, department: '' }));
+              setForm((previous) => ({ ...previous, department_id: department ? String(department.id) : '' }));
+              setErrors((previous: any) => ({ ...previous, department_id: '' }));
             }}
             getOptionLabel={(department) => department.name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             renderInput={(params) => (
-              <TextField {...params} name="department" label="Department" error={!!errors.department} helperText={errors.department} />
+              <TextField {...params} name="department_id" label="Department" error={!!errors.department_id} helperText={errors.department_id} />
             )}
           />
-          <TextField name="unit" label="Unit" value={form.unit} onChange={handleChange} />
+          <Autocomplete
+            options={businessUnits}
+            value={businessUnits.find((unit) => String(unit.id) === form.unit_id) ?? null}
+            loading={businessUnitsLoading}
+            disabled={!form.company_id}
+            onChange={(_, unit) => setForm((previous) => ({ ...previous, unit_id: unit ? String(unit.id) : '' }))}
+            getOptionLabel={(unit) => unit.name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            renderInput={(params) => <TextField {...params} name="unit_id" label="Business Unit" helperText={!form.company_id ? 'Select a company first' : undefined} />}
+          />
 
           <TextField
             name="date_of_joining"
@@ -255,27 +284,45 @@ export default function EmployeeCreateView() {
             helperText={errors.date_of_joining}
           />
 
-          <TextField name="division" label="Division" value={form.division} onChange={handleChange} />
+          <Autocomplete
+            options={divisions}
+            value={divisions.find((division) => String(division.id) === form.division_id) ?? null}
+            loading={divisionsLoading}
+            disabled={!form.company_id}
+            onChange={(_, division) => setForm((previous) => ({ ...previous, division_id: division ? String(division.id) : '' }))}
+            getOptionLabel={(division) => division.name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            renderInput={(params) => <TextField {...params} name="division_id" label="Division" helperText={!form.company_id ? 'Select a company first' : undefined} />}
+          />
           <Autocomplete
             options={designations}
-            value={designations.find((designation) => designation.name === form.designation) ?? null}
+            value={designations.find((designation) => String(designation.id) === form.designation_id) ?? null}
             loading={designationsLoading}
             disabled={!form.company_id}
             onChange={(_, designation) => {
-              setForm((previous) => ({ ...previous, designation: designation?.name ?? '' }));
-              setErrors((previous: any) => ({ ...previous, designation: '' }));
+              setForm((previous) => ({ ...previous, designation_id: designation ? String(designation.id) : '' }));
+              setErrors((previous: any) => ({ ...previous, designation_id: '' }));
             }}
             getOptionLabel={(designation) => designation.name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             renderInput={(params) => (
-              <TextField {...params} name="designation" label="Designation" error={!!errors.designation}
-                helperText={errors.designation || (!form.company_id ? 'Select a company first' : undefined)} />
+              <TextField {...params} name="designation_id" label="Designation" error={!!errors.designation_id}
+                helperText={errors.designation_id || (!form.company_id ? 'Select a company first' : undefined)} />
             )}
           />
           <TextField name="reporting_person" label="Reporting Person" value={form.reporting_person} onChange={handleChange} />
           <TextField name="email" label="Email" value={form.email} onChange={handleChange} />
           <TextField name="dob" label="Date of Birth" type="date" InputLabelProps={{ shrink: true }} value={form.dob} onChange={handleChange} />
-          <TextField name="section_info" label="Section Info" value={form.section_info} onChange={handleChange} />
+          <Autocomplete
+            options={sections}
+            value={sections.find((section) => String(section.id) === form.section_id) ?? null}
+            loading={sectionsLoading}
+            disabled={!form.company_id}
+            onChange={(_, section) => setForm((previous) => ({ ...previous, section_id: section ? String(section.id) : '' }))}
+            getOptionLabel={(section) => section.name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            renderInput={(params) => <TextField {...params} name="section_id" label="Section" helperText={!form.company_id ? 'Select a company first' : undefined} />}
+          />
 
           <Button 
             variant="contained"

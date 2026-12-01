@@ -6,6 +6,9 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { getCurrentCompanyId } from 'src/utils/auth';
 import { useRouter } from 'src/routes/hooks';
 import { useGetCompanyQuery } from '../../../../redux/service/companySlice';
+import { useGetModulesQuery } from '../../../../redux/service/moduleSlice';
+import { useGetRolesQuery } from '../../../../redux/service/roleSlice';
+import { useGetUsersQuery, type UserRecord } from '../../../../redux/service/userSlice';
 import { useCreateApprovalWorkflowMutation, useUpdateApprovalWorkflowMutation, type ApprovalWorkflow, type ApprovalWorkflowInput, type ApprovalWorkflowStep } from '../../../../redux/service/approvalWorkflowService';
 
 const blankStep = (step_order: number): ApprovalWorkflowStep => ({ step_order, name: '', approver_type: 'role', department_id: null, approver_employee_id: null, approver_role: '' });
@@ -15,8 +18,26 @@ export function WorkflowForm({ workflow }: Props) {
   const currentCompanyId = getCurrentCompanyId();
   const router = useRouter();
   const { data: companies, isLoading: loadingCompanies } = useGetCompanyQuery({ page: 1, limit: 100 }, { skip: Boolean(currentCompanyId) });
+  const { data: modulesResponse, isLoading: loadingModules, isError: modulesError } = useGetModulesQuery();
+  const modules = (modulesResponse?.data ?? []).filter((module) => module.is_active);
   const [companyId, setCompanyId] = useState(currentCompanyId ? String(currentCompanyId) : '');
   const [form, setForm] = useState<ApprovalWorkflowInput>({ name: '', module: '', is_active: true, steps: [blankStep(1)] });
+  const selectedCompanyId = currentCompanyId || (companyId ? Number(companyId) : undefined);
+  const needsRoles = form.steps.some((step) => step.approver_type === 'role');
+  const needsEmployees = form.steps.some((step) => step.approver_type === 'employee');
+  const { data: rolesResponse, isLoading: loadingRoles, isError: rolesError } = useGetRolesQuery(
+    selectedCompanyId ? { company_id: selectedCompanyId } : undefined,
+    { skip: !selectedCompanyId || !needsRoles }
+  );
+  const roles = rolesResponse?.data ?? [];
+  const { data: usersResponse, isLoading: loadingUsers, isError: usersError } = useGetUsersQuery(
+    { page: 1, per_page: 100 },
+    { skip: !selectedCompanyId || !needsEmployees }
+  );
+  const users = (usersResponse?.data ?? []).filter(
+    (user: UserRecord) => String(user.company_id ?? user.employee?.company_id ?? '') === String(selectedCompanyId)
+      && Boolean(user.employee?.id ?? user.employee_id)
+  );
   const [createWorkflow, createState] = useCreateApprovalWorkflowMutation();
   const [updateWorkflow, updateState] = useUpdateApprovalWorkflowMutation();
   const saving = createState.isLoading || updateState.isLoading;
@@ -63,7 +84,19 @@ export function WorkflowForm({ workflow }: Props) {
           <MenuItem value="">Select a company</MenuItem>{(companies?.data ?? []).map((company: any) => <MenuItem key={company.id} value={String(company.id)}>{company.company_name}</MenuItem>)}
         </TextField>}
         <TextField required label="Workflow name" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} />
-        <TextField required label="Module" value={form.module} onChange={(event) => setForm((current) => ({ ...current, module: event.target.value }))} helperText="Use the module identifier expected by your API (for example, 1)." />
+        <TextField
+          select
+          required
+          label="Module"
+          value={form.module}
+          onChange={(event) => setForm((current) => ({ ...current, module: event.target.value }))}
+          disabled={loadingModules}
+          error={modulesError}
+          helperText={modulesError ? 'Unable to load modules.' : loadingModules ? 'Loading modules...' : undefined}
+        >
+          <MenuItem value="">Select a module</MenuItem>
+          {modules.map((module) => <MenuItem key={module.id} value={String(module.id)}>{module.name}</MenuItem>)}
+        </TextField>
         <FormControlLabel control={<Switch checked={form.is_active} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))} />} label="Active" />
         <Typography variant="h6">Approval steps</Typography>
         {form.steps.map((step, index) => <Card variant="outlined" key={index} sx={{ p: 2 }}>
@@ -73,7 +106,41 @@ export function WorkflowForm({ workflow }: Props) {
             <TextField select label="Approver type" value={step.approver_type} onChange={(event) => changeStep(index, { approver_type: event.target.value as ApprovalWorkflowStep['approver_type'], approver_employee_id: null, approver_role: '' })}>
               <MenuItem value="role">Role</MenuItem><MenuItem value="employee">Employee</MenuItem>
             </TextField>
-            {step.approver_type === 'role' ? <TextField required label="Approver role" placeholder="e.g. Territory manager" value={step.approver_role ?? ''} onChange={(event) => changeStep(index, { approver_role: event.target.value })} /> : <TextField required type="number" label="Approver employee ID" value={step.approver_employee_id ?? ''} onChange={(event) => changeStep(index, { approver_employee_id: event.target.value ? Number(event.target.value) : null })} />}
+            {step.approver_type === 'role' ? (
+              <TextField
+                select
+                required
+                label="Approver role"
+                value={step.approver_role ?? ''}
+                onChange={(event) => changeStep(index, { approver_role: event.target.value })}
+                disabled={!selectedCompanyId || loadingRoles}
+                error={rolesError}
+                helperText={rolesError ? 'Unable to load roles.' : !selectedCompanyId ? 'Select a company first' : loadingRoles ? 'Loading roles...' : undefined}
+              >
+                <MenuItem value="">Select a role</MenuItem>
+                {roles.map((role: { id: number; name: string }) => <MenuItem key={role.id} value={role.name}>{role.name}</MenuItem>)}
+              </TextField>
+            ) : (
+              <TextField
+                select
+                required
+                label="Approver employee"
+                value={step.approver_employee_id ?? ''}
+                onChange={(event) => changeStep(index, { approver_employee_id: event.target.value ? Number(event.target.value) : null })}
+                disabled={!selectedCompanyId || loadingUsers}
+                error={usersError}
+                helperText={usersError ? 'Unable to load users.' : !selectedCompanyId ? 'Select a company first' : loadingUsers ? 'Loading users...' : undefined}
+              >
+                <MenuItem value="">Select an employee</MenuItem>
+                {users.map((user: UserRecord) => {
+                  const employeeId = user.employee?.id ?? user.employee_id;
+                  if (!employeeId) return null;
+                  const employeeName = user.employee?.name ?? user.name ?? user.email;
+                  const employeeCode = user.employee?.employee_id;
+                  return <MenuItem key={user.id} value={employeeId}>{employeeName}{employeeCode ? ` (${employeeCode})` : ''}</MenuItem>;
+                })}
+              </TextField>
+            )}
             <TextField type="number" label="Department ID (optional)" value={step.department_id ?? ''} onChange={(event) => changeStep(index, { department_id: event.target.value ? Number(event.target.value) : null })} />
           </Stack>
         </Card>)}

@@ -49,7 +49,7 @@ function unwrapNatureOfEmployment(response: { data?: NatureOfEmployment } | Natu
 
 export const natureOfEmploymentService = api.injectEndpoints({
   endpoints: (builder) => ({
-    getNatureOfEmployments: builder.query<NatureOfEmploymentListResponse, { page?: number } | void>({
+    getNatureOfEmployments: builder.query<NatureOfEmploymentListResponse, { page?: number; per_page?: number } | void>({
       query: (params) => ({ url: 'nature-of-employments', params: params || undefined }),
       providesTags: ['natureOfEmployments'],
     }),

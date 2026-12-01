@@ -49,7 +49,7 @@ function unwrapSection(response: { data?: Section } | Section): Section {
 
 export const sectionService = api.injectEndpoints({
   endpoints: (builder) => ({
-    getSections: builder.query<SectionListResponse, { page?: number } | void>({
+    getSections: builder.query<SectionListResponse, { page?: number; per_page?: number } | void>({
       query: (params) => ({ url: 'sections', params: params || undefined }),
       providesTags: ['sections'],
     }),

@@ -49,7 +49,7 @@ function unwrapBusinessUnit(response: { data?: BusinessUnit } | BusinessUnit): B
 
 export const businessUnitService = api.injectEndpoints({
   endpoints: (builder) => ({
-    getBusinessUnits: builder.query<BusinessUnitListResponse, { page?: number } | void>({
+    getBusinessUnits: builder.query<BusinessUnitListResponse, { page?: number; per_page?: number } | void>({
       query: (params) => ({ url: 'business-units', params: params || undefined }),
       providesTags: ['businessUnits'],
     }),
