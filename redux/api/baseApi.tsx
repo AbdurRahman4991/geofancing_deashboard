@@ -58,6 +58,7 @@ export const api = createApi({
     'countryHierarchyLevels',
     'countryHierarchyNodes',
     'approvalWorkflows',
+    'approvals',
     'modules',
     'menus',
     'menuPermissions',

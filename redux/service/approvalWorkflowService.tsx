@@ -48,13 +48,13 @@ export const approvalWorkflowService = api.injectEndpoints({
       transformResponse: unwrapItem,
       providesTags: ['approvalWorkflows'],
     }),
-    createApprovalWorkflow: builder.mutation<ApprovalWorkflow, { company_id?: number; data: ApprovalWorkflowInput }>({
-      query: ({ company_id, data }) => ({ url: 'approval-workflows', method: 'POST', params: company_id ? { company_id } : undefined, body: data }),
+    createApprovalWorkflow: builder.mutation<ApprovalWorkflow, ApprovalWorkflowInput>({
+      query: (body) => ({ url: 'approval-workflows', method: 'POST', body }),
       transformResponse: unwrapItem,
       invalidatesTags: ['approvalWorkflows'],
     }),
-    updateApprovalWorkflow: builder.mutation<ApprovalWorkflow, { id: number; company_id?: number; data: ApprovalWorkflowInput }>({
-      query: ({ id, company_id, data }) => ({ url: `approval-workflows/${id}`, method: 'PUT', params: company_id ? { company_id } : undefined, body: data }),
+    updateApprovalWorkflow: builder.mutation<ApprovalWorkflow, { id: number; data: ApprovalWorkflowInput }>({
+      query: ({ id, data }) => ({ url: `approval-workflows/${id}`, method: 'PUT', body: data }),
       transformResponse: unwrapItem,
       invalidatesTags: ['approvalWorkflows'],
     }),

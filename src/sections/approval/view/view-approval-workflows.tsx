@@ -44,7 +44,7 @@ export function ViewApprovalWorkflow() {
         <Box sx={{ overflowX: 'auto' }}><Table sx={{ minWidth: 760 }}>
           <TableHead><TableRow><TableCell>Name</TableCell><TableCell>Module</TableCell><TableCell>Steps</TableCell><TableCell>Status</TableCell><TableCell align="right">Actions</TableCell></TableRow></TableHead>
           <TableBody>{workflows.map((workflow) => <TableRow key={workflow.id} hover>
-            <TableCell><Typography fontWeight={600}>{workflow.name}</Typography></TableCell><TableCell>{workflow.module}</TableCell>
+            <TableCell><Typography fontWeight={600}>{workflow.name}</Typography></TableCell><TableCell>{workflow.module.replaceAll('_', ' ')}</TableCell>
             <TableCell>{(workflow.steps ?? []).map((step) => `${step.step_order}. ${step.name}`).join(' → ') || '—'}</TableCell>
             <TableCell><Switch checked={Boolean(workflow.is_active)} disabled inputProps={{ 'aria-label': `${workflow.name} active status` }} />{workflow.is_active ? 'Active' : 'Inactive'}</TableCell>
             <TableCell align="right"><IconButton aria-label={`Edit ${workflow.name}`} onClick={() => router.push(`/edit/approval-workflows/${workflow.id}`)}><Iconify icon="solar:pen-bold" /></IconButton><IconButton aria-label={`Delete ${workflow.name}`} color="error" onClick={() => void removeWorkflow(workflow.id, workflow.name)}><Iconify icon="solar:trash-bin-trash-bold" /></IconButton></TableCell>

@@ -139,10 +139,15 @@ export const navData = [
   },   
   {
     title: 'Approval',
-    path: '/approval',
+    path: '/approvals/pending',
     icon: icon('ic-analytics'),
 
   children: [
+    {
+      title: 'Pending approvals',
+      path: '/approvals/pending',
+      icon: icon('ic-analytics'),
+    },
     {
       title: 'Approval-workflows',
       path: '/approval-workflows',

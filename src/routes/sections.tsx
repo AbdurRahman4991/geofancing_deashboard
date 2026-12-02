@@ -159,6 +159,8 @@ export const EdiCountryNode = lazy(() => import('src/sections/hierarchy/country-
 export const ApprovalWorkflows = lazy(() => import('src/sections/approval/view/view-approval-workflows'));
 export const CreatApprovalWorkflows = lazy(() => import('src/sections/approval/view/create-approval-workflows'));
 export const EdiApprovalWorkflows = lazy(() => import('src/sections/approval/view/update-approval-workflows'));
+export const PendingApprovals = lazy(() => import('src/sections/approval/view/pending-approvals'));
+export const ApprovalDetail = lazy(() => import('src/sections/approval/view/approval-detail'));
 
 
 export const SignInPage = lazy(() => import('src/pages/sign-in'));
@@ -352,6 +354,8 @@ export const routesSection: RouteObject[] = [
           { path: 'approval-workflows', element: <ApprovalWorkflows /> },
           { path: 'create/approval-workflows', element: <CreatApprovalWorkflows /> },
           { path: 'edit/approval-workflows/:id', element: <EdiApprovalWorkflows /> },
+          { path: 'approvals/pending', element: <PendingApprovals /> },
+          { path: 'approvals/:id', element: <ApprovalDetail /> },
 
           { path: 'products', element: <ProductsPage /> },
           { path: 'blog', element: <BlogPage /> },

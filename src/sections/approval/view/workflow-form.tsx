@@ -3,7 +3,7 @@ import { Alert, Button, Card, MenuItem, Stack, Switch, FormControlLabel, TextFie
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { getCurrentCompanyId } from 'src/utils/auth';
+import { getCurrentCompanyId, isSuperAdmin } from 'src/utils/auth';
 import { useRouter } from 'src/routes/hooks';
 import { useGetCompanyQuery } from '../../../../redux/service/companySlice';
 import { useGetModulesQuery } from '../../../../redux/service/moduleSlice';
@@ -16,13 +16,14 @@ type Props = { workflow?: ApprovalWorkflow };
 
 export function WorkflowForm({ workflow }: Props) {
   const currentCompanyId = getCurrentCompanyId();
+  const superAdmin = isSuperAdmin();
   const router = useRouter();
-  const { data: companies, isLoading: loadingCompanies } = useGetCompanyQuery({ page: 1, limit: 100 }, { skip: Boolean(currentCompanyId) });
+  const { data: companies, isLoading: loadingCompanies } = useGetCompanyQuery({ page: 1, limit: 100 }, { skip: !superAdmin });
   const { data: modulesResponse, isLoading: loadingModules, isError: modulesError } = useGetModulesQuery();
   const modules = (modulesResponse?.data ?? []).filter((module) => module.is_active);
   const [companyId, setCompanyId] = useState(currentCompanyId ? String(currentCompanyId) : '');
   const [form, setForm] = useState<ApprovalWorkflowInput>({ name: '', module: '', is_active: true, steps: [blankStep(1)] });
-  const selectedCompanyId = currentCompanyId || (companyId ? Number(companyId) : undefined);
+  const selectedCompanyId = superAdmin ? (companyId ? Number(companyId) : undefined) : (currentCompanyId || undefined);
   const needsRoles = form.steps.some((step) => step.approver_type === 'role');
   const needsEmployees = form.steps.some((step) => step.approver_type === 'employee');
   const { data: rolesResponse, isLoading: loadingRoles, isError: rolesError } = useGetRolesQuery(
@@ -45,14 +46,16 @@ export function WorkflowForm({ workflow }: Props) {
   useEffect(() => {
     if (workflow) {
       setCompanyId(String(workflow.company_id));
-      setForm({ name: workflow.name, module: String(workflow.module), is_active: Boolean(workflow.is_active), steps: workflow.steps?.length ? workflow.steps.map((step, index) => ({ ...blankStep(index + 1), ...step, step_order: index + 1 })) : [blankStep(1)] });
+      const matchingModule = (modulesResponse?.data ?? []).find((module) => String(module.id) === String(workflow.module) || module.code === workflow.module);
+      setForm({ name: workflow.name, module: matchingModule?.code ?? workflow.module, is_active: Boolean(workflow.is_active), steps: workflow.steps?.length ? workflow.steps.map((step, index) => ({ ...blankStep(index + 1), ...step, step_order: index + 1 })) : [blankStep(1)] });
     }
-  }, [workflow]);
+  }, [workflow, modulesResponse?.data]);
 
   const changeStep = (index: number, values: Partial<ApprovalWorkflowStep>) => setForm((current) => ({ ...current, steps: current.steps.map((step, i) => i === index ? { ...step, ...values } : step) }));
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!currentCompanyId && !companyId) { toast.error('Select a company.'); return; }
+    const effectiveCompanyId = superAdmin ? Number(companyId) : currentCompanyId;
+    if (!effectiveCompanyId) { toast.error(superAdmin ? 'Select a company.' : 'Your user account has no company assigned.'); return; }
     const steps = form.steps.map((step, index) => ({
       step_order: index + 1,
       name: step.name.trim(),
@@ -66,8 +69,8 @@ export function WorkflowForm({ workflow }: Props) {
     }
     const data = { ...form, name: form.name.trim(), module: form.module.trim(), steps };
     try {
-      if (workflow) await updateWorkflow({ id: workflow.id, company_id: currentCompanyId || Number(companyId), data }).unwrap();
-      else await createWorkflow({ company_id: currentCompanyId || Number(companyId), data }).unwrap();
+      if (workflow) await updateWorkflow({ id: workflow.id, data }).unwrap();
+      else await createWorkflow(data).unwrap();
       toast.success(workflow ? 'Approval workflow updated.' : 'Approval workflow created.');
       router.push('/approval-workflows');
     } catch (error: any) {
@@ -80,7 +83,7 @@ export function WorkflowForm({ workflow }: Props) {
     <Typography variant="h4" sx={{ mb: 3 }}>{workflow ? 'Edit Approval Workflow' : 'Create Approval Workflow'}</Typography>
     <Card sx={{ p: 3, maxWidth: 900 }}>
       <Stack component="form" spacing={2.5} onSubmit={submit}>
-        {!currentCompanyId && <TextField select required label="Company" value={companyId} onChange={(event) => setCompanyId(event.target.value)} disabled={loadingCompanies}>
+        {superAdmin && <TextField select required label="Company" value={companyId} onChange={(event) => setCompanyId(event.target.value)} disabled={loadingCompanies}>
           <MenuItem value="">Select a company</MenuItem>{(companies?.data ?? []).map((company: any) => <MenuItem key={company.id} value={String(company.id)}>{company.company_name}</MenuItem>)}
         </TextField>}
         <TextField required label="Workflow name" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} />
@@ -95,7 +98,7 @@ export function WorkflowForm({ workflow }: Props) {
           helperText={modulesError ? 'Unable to load modules.' : loadingModules ? 'Loading modules...' : undefined}
         >
           <MenuItem value="">Select a module</MenuItem>
-          {modules.map((module) => <MenuItem key={module.id} value={String(module.id)}>{module.name}</MenuItem>)}
+          {modules.map((module) => <MenuItem key={module.id} value={module.code}>{module.name}</MenuItem>)}
         </TextField>
         <FormControlLabel control={<Switch checked={form.is_active} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))} />} label="Active" />
         <Typography variant="h6">Approval steps</Typography>
