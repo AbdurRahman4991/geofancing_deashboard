@@ -22,6 +22,7 @@ export interface ApprovalWorkflow {
   updated_at?: string;
 }
 export interface ApprovalWorkflowInput {
+  company_id?: number;
   name: string;
   module: string;
   is_active: boolean;

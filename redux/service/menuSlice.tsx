@@ -60,6 +60,7 @@ export interface GetMenusParams {
   page?: number;
   per_page?: number;
   search?: string;
+  module_id?: number;
 }
 
 export interface MenuRequest {
@@ -86,6 +87,7 @@ export const menuSlice = api.injectEndpoints({
           page: params?.page,
           per_page: params?.per_page,
           search: params?.search,
+          module_id: params?.module_id,
         },
       }),
       providesTags: ['menus'],
