@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Button, Card, Checkbox, ListItemText, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -16,23 +16,26 @@ export default function CreateCompanyModuleView() {
   const { data: modulesResponse, isLoading: loadingModules } = useGetModulesQuery();
   const companies = companyResponse?.data ?? [];
   const modules = modulesResponse?.data ?? [];
-  const [form, setForm] = useState({ company_id: '', module_id: '' });
+  const [form, setForm] = useState({ company_id: '', module_ids: [] as string[] });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
     if (!form.company_id) nextErrors.company_id = 'Company is required';
-    if (!form.module_id) nextErrors.module_id = 'Module is required';
+    if (!form.module_ids.length) nextErrors.module_ids = 'Select at least one module';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     try {
-      await createAssignment({ company_id: Number(form.company_id), module_id: Number(form.module_id) }).unwrap();
-      toast.success('Module assigned to company successfully');
+      await Promise.all(form.module_ids.map((moduleId) =>
+        createAssignment({ company_id: Number(form.company_id), module_id: Number(moduleId) }).unwrap()
+      ));
+      toast.success('Modules assigned to company successfully');
       navigate('/company-module');
     } catch (error: any) {
+      const message = error?.data?.message || 'One or more modules could not be assigned';
       setErrors(error?.data?.errors ?? {});
-      toast.error(error?.data?.message || 'Failed to assign module');
+      toast.error(message);
     }
   };
 
@@ -46,11 +49,11 @@ export default function CreateCompanyModuleView() {
           <TextField select required label="Company" value={form.company_id} disabled={loadingCompanies} error={!!errors.company_id} helperText={errors.company_id} onChange={(e) => setForm({ ...form, company_id: e.target.value })}>
             {companies.map((company) => <MenuItem key={company.id} value={company.id}>{company.company_name}</MenuItem>)}
           </TextField>
-          <TextField select required label="Module" value={form.module_id} disabled={loadingModules} error={!!errors.module_id} helperText={errors.module_id} onChange={(e) => setForm({ ...form, module_id: e.target.value })}>
-            {modules.map((module) => <MenuItem key={module.id} value={module.id}>{module.name} ({module.code})</MenuItem>)}
+          <TextField select required label="Modules" value={form.module_ids} disabled={loadingModules} error={!!errors.module_ids} helperText={errors.module_ids || 'Select one or more modules'} SelectProps={{ multiple: true, renderValue: (selected) => modules.filter((module) => (selected as string[]).includes(String(module.id))).map((module) => module.name).join(', ') }} onChange={(e) => setForm({ ...form, module_ids: typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value })}>
+            {modules.map((module) => <MenuItem key={module.id} value={String(module.id)}><Checkbox checked={form.module_ids.includes(String(module.id))} /><ListItemText primary={`${module.name} (${module.code})`} /></MenuItem>)}
           </TextField>
           <Stack direction="row" spacing={1}>
-            <Button type="submit" variant="contained" disabled={isLoading || loadingCompanies || loadingModules || !companies.length || !modules.length}>{isLoading ? 'Assigning...' : 'Assign Module'}</Button>
+            <Button type="submit" variant="contained" disabled={isLoading || loadingCompanies || loadingModules || !companies.length || !modules.length}>{isLoading ? 'Assigning...' : 'Assign Modules'}</Button>
             <Button type="button" onClick={() => navigate('/company-module')}>Cancel</Button>
           </Stack>
         </Stack>

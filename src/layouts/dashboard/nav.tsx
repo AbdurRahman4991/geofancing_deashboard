@@ -49,15 +49,48 @@ export type NavContentProps = {
 function NavDropdownItem({
   item,
   pathname,
+  level = 0,
 }: {
   item: NavItem;
   pathname: string;
+  level?: number;
 }) {
-  const hasActiveChild = item.children?.some(
-    (child) => child.path === pathname
+  const hasChildren = Boolean(item.children?.length);
+  const hasActiveChild = item.children?.some((child) =>
+    child.path === pathname || child.children?.some((descendant) => descendant.path === pathname)
   );
 
   const [open, setOpen] = useState(hasActiveChild ?? false);
+
+  if (!hasChildren) {
+    const isActive = item.path === pathname;
+    return (
+      <ListItem disableGutters disablePadding>
+        <ListItemButton
+          component={RouterLink}
+          href={item.path ?? '#'}
+          disabled={!item.path}
+          sx={(theme) => ({
+            pl: 5 + level * 2,
+            py: 0.8,
+            gap: 1.5,
+            borderRadius: 0.75,
+            typography: 'body2',
+            color: theme.vars.palette.text.secondary,
+            minHeight: 40,
+            ...(isActive && {
+              fontWeight: 'fontWeightSemiBold',
+              color: theme.vars.palette.primary.main,
+              bgcolor: varAlpha(theme.vars.palette.primary.mainChannel, 0.08),
+            }),
+          })}
+        >
+          <ListItemIcon sx={{ minWidth: 24 }}>{item.icon}</ListItemIcon>
+          <Box component="span">{item.title}</Box>
+        </ListItemButton>
+      </ListItem>
+    );
+  }
 
   return (
     <>
@@ -68,7 +101,7 @@ function NavDropdownItem({
           onClick={() => setOpen((prev) => !prev)}
           sx={[
             (theme) => ({
-              pl: 2,
+              pl: 2 + level * 2,
               py: 1,
               gap: 2,
               pr: 1.5,
@@ -125,61 +158,9 @@ function NavDropdownItem({
       {/* Children */}
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List disablePadding>
-          {item.children?.map((child) => {
-            const isActive = child.path === pathname;
-
-            return (
-              <ListItem
-                disableGutters
-                disablePadding
-                key={child.title}
-              >
-                <ListItemButton
-                  component={RouterLink}
-                  href={child.path}
-                  sx={[
-                    (theme) => ({
-                      pl: 5,
-                      py: 0.8,
-                      gap: 1.5,
-                      borderRadius: 0.75,
-                      typography: 'body2',
-                      color: theme.vars.palette.text.secondary,
-                      minHeight: 40,
-
-                      ...(isActive && {
-                        fontWeight: 'fontWeightSemiBold',
-                        color: theme.vars.palette.primary.main,
-                        bgcolor: varAlpha(
-                          theme.vars.palette.primary.mainChannel,
-                          0.08
-                        ),
-
-                        '&:hover': {
-                          bgcolor: varAlpha(
-                            theme.vars.palette.primary.mainChannel,
-                            0.16
-                          ),
-                        },
-                      }),
-                    }),
-                  ]}
-                >
-                  <ListItemIcon
-                    sx={{
-                      minWidth: 24,
-                    }}
-                  >
-                    {child.icon}
-                  </ListItemIcon>
-
-                  <Box component="span">
-                    {child.title}
-                  </Box>
-                </ListItemButton>
-              </ListItem>
-            );
-          })}
+          {item.children?.map((child) => (
+            <NavDropdownItem key={child.title} item={child} pathname={pathname} level={level + 1} />
+          ))}
         </List>
       </Collapse>
     </>

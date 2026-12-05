@@ -1,5 +1,5 @@
 import type { Breakpoint } from '@mui/material/styles';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
@@ -19,7 +19,8 @@ import { NavMobile, NavDesktop } from './nav';
 import { layoutClasses } from '../core/classes';
 import { _account } from '../nav-config-account';
 import { dashboardLayoutVars } from './css-vars';
-import { navData } from '../nav-config-dashboard';
+import { buildNavData } from '../nav-config-dashboard';
+import { useGetMenusQuery } from '../../../redux/service/menuSlice';
 import { MainSection } from '../core/main-section';
 import { Searchbar } from '../components/searchbar';
 import { _workspaces } from '../nav-config-workspace';
@@ -60,6 +61,8 @@ export function DashboardLayout({
   const [selectedTag, setSelectedTag] = useState('');
   const [tagLoading, setTagLoading] = useState(true);
   const [tagLoadFailed, setTagLoadFailed] = useState(false);
+  const { data: menusResponse } = useGetMenusQuery({ page: 1, per_page: 1000 });
+  const navData = useMemo(() => buildNavData(menusResponse?.data.data ?? []), [menusResponse]);
 
   useEffect(() => {
     const controller = new AbortController();
