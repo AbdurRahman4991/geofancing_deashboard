@@ -118,7 +118,7 @@ export default function EmployeeCreateView() {
         date_of_joining: '',
         division_id: '',
         designation_id: '',
-        reporting_person: '',
+        reporting_person_id: '',
         email: '',
         dob: '',
         section_id: '',
@@ -310,7 +310,7 @@ export default function EmployeeCreateView() {
                 helperText={errors.designation_id || (!form.company_id ? 'Select a company first' : undefined)} />
             )}
           />
-          <TextField name="reporting_person" label="Reporting Person" value={form.reporting_person} onChange={handleChange} />
+          <TextField name="reporting_person" label="Reporting Person" value={form.reporting_person_id} onChange={handleChange} />
           <TextField name="email" label="Email" value={form.email} onChange={handleChange} />
           <TextField name="dob" label="Date of Birth" type="date" InputLabelProps={{ shrink: true }} value={form.dob} onChange={handleChange} />
           <Autocomplete

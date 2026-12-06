@@ -86,7 +86,7 @@ export const approvalService = api.injectEndpoints({
         body: remarks ? { remarks } : {},
       }),
       transformResponse: unwrapApproval,
-      invalidatesTags: ['approvals'],
+      invalidatesTags: ['approvals', 'tourPlans'],
     }),
     rejectRequest: builder.mutation<ApprovalRequest, { id: number; company_id?: number; remarks: string }>({
       query: ({ id, company_id, remarks }) => ({
@@ -95,7 +95,7 @@ export const approvalService = api.injectEndpoints({
         body: { remarks },
       }),
       transformResponse: unwrapApproval,
-      invalidatesTags: ['approvals'],
+      invalidatesTags: ['approvals', 'tourPlans'],
     }),
   }),
 });

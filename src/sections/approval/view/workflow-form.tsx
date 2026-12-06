@@ -67,10 +67,10 @@ export function WorkflowForm({ workflow }: Props) {
     if (steps.some((step) => !step.name || (step.approver_type === 'role' ? !step.approver_role : !step.approver_employee_id))) {
       toast.error('Complete each step name and its role or employee approver.'); return;
     }
-    const data = { ...form, company_id: effectiveCompanyId, name: form.name.trim(), module: form.module.trim(), steps };
+    const data: ApprovalWorkflowInput = { ...form, name: form.name.trim(), module: form.module.trim(), is_active: Boolean(form.is_active), steps };
     try {
-      if (workflow) await updateWorkflow({ id: workflow.id, data }).unwrap();
-      else await createWorkflow(data).unwrap();
+      if (workflow) await updateWorkflow({ id: workflow.id, company_id: effectiveCompanyId, data }).unwrap();
+      else await createWorkflow({ company_id: effectiveCompanyId, data }).unwrap();
       toast.success(workflow ? 'Approval workflow updated.' : 'Approval workflow created.');
       router.push('/approval-workflows');
     } catch (error: any) {

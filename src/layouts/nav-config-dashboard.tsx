@@ -40,23 +40,26 @@ export function buildNavData(menus: Menu[]): NavItem[] {
     };
   };
 
-  const moduleGroups = new Map<number, { title: string; items: NavItem[] }>();
+  const moduleGroups = new Map<number, { title: string; sortOrder: number; items: NavItem[] }>();
   activeMenus
     .filter((menu) => !menu.parent_id)
     .forEach((menu) => {
       const group = moduleGroups.get(menu.module_id) ?? {
         title: menu.module?.name ?? 'Other',
+        sortOrder: menu.module?.sort_order ?? Number.MAX_SAFE_INTEGER,
         items: [],
       };
       group.items.push(toNavItem(menu));
       moduleGroups.set(menu.module_id, group);
     });
 
-  const dynamicGroups: NavItem[] = Array.from(moduleGroups.values()).map((group) => ({
-    title: group.title,
-    icon: icon('ic-analytics'),
-    children: group.items,
-  }));
+  const dynamicGroups: NavItem[] = Array.from(moduleGroups.values())
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((group) => ({
+      title: group.title,
+      icon: icon('ic-analytics'),
+      children: group.items,
+    }));
 
   return [
     { title: 'Dashboard', path: '/', icon: icon('ic-analytics') },

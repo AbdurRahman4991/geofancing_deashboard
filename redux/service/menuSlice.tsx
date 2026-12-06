@@ -4,6 +4,7 @@ export interface MenuModuleSummary {
   id: number;
   name: string;
   code: string;
+  sort_order?: number;
 }
 
 export interface MenuParentSummary {

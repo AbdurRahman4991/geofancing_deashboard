@@ -52,7 +52,16 @@ export function UserTableRow({ row }: { row: TourPlan }) {
       toast.success(response.message || 'Tour plan status updated');
       return true;
     } catch (error: any) {
-      toast.error(error?.data?.message || 'Failed to update tour plan status');
+      const workflowError = error?.data?.errors?.workflow;
+      const hasWorkflowError = Array.isArray(workflowError)
+        ? workflowError.some((message) => String(message).toLowerCase().includes('no active approval workflow'))
+        : String(workflowError ?? '').toLowerCase().includes('no active approval workflow');
+
+      toast.error(
+        hasWorkflowError
+          ? 'No active approval workflow is configured for this company. Ask an administrator to create or activate a Tour Plan approval workflow, then submit again.'
+          : error?.data?.message || 'Failed to update tour plan status'
+      );
       return false;
     }
   };
