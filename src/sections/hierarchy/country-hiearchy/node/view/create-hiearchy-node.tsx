@@ -13,7 +13,7 @@ type NodeForm = {
   company_id: string;
   hierarchy_level_id: string;
   parent_id: string;
-  name: string;
+  names: string;
   code: string;
   status: 'active' | 'inactive';
   latitude: string;
@@ -28,7 +28,7 @@ export default function CreateNodeView() {
   );
   const [form, setForm] = useState<NodeForm>({
     company_id: currentCompanyId ? String(currentCompanyId) : '',
-    hierarchy_level_id: '', parent_id: '', name: '', code: '', status: 'active', latitude: '', longitude: '',
+    hierarchy_level_id: '', parent_id: '', names: '', code: '', status: 'active', latitude: '', longitude: '',
   });
   const companyId = currentCompanyId || Number(form.company_id);
   const { data: levelData, isLoading: loadingLevels } = useGetCountryHiearchyLevelsQuery(
@@ -46,10 +46,11 @@ export default function CreateNodeView() {
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const names = form.names.split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
     const latitude = form.latitude.trim() ? Number(form.latitude) : null;
     const longitude = form.longitude.trim() ? Number(form.longitude) : null;
-    if (!companyId || !form.hierarchy_level_id || !form.name.trim()) {
-      toast.error('Company, hierarchy level, and node name are required.');
+    if (!companyId || !form.hierarchy_level_id || !names.length) {
+      toast.error('Company, hierarchy level, and at least one node name are required.');
       return;
     }
     if (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) {
@@ -61,19 +62,21 @@ export default function CreateNodeView() {
       return;
     }
     try {
-      await createNode({
-        company_id: companyId,
-        data: {
-          hierarchy_level_id: Number(form.hierarchy_level_id),
-          parent_id: form.parent_id ? Number(form.parent_id) : null,
-          name: form.name.trim(),
-          code: form.code.trim() || null,
-          status: form.status,
-          latitude,
-          longitude,
-        },
-      }).unwrap();
-      toast.success('Country hierarchy node created.');
+      for (const name of names) {
+        await createNode({
+          company_id: companyId,
+          data: {
+            hierarchy_level_id: Number(form.hierarchy_level_id),
+            parent_id: form.parent_id ? Number(form.parent_id) : null,
+            name,
+            code: form.code.trim() || null,
+            status: form.status,
+            latitude,
+            longitude,
+          },
+        }).unwrap();
+      }
+      toast.success(`${names.length} country hierarchy node${names.length === 1 ? '' : 's'} created.`);
       router.push('/country-hiearchy-node');
     } catch (error: any) {
       toast.error(error?.data?.message || 'Failed to create country hierarchy node.');
@@ -99,7 +102,7 @@ export default function CreateNodeView() {
             {parentCandidates.map((node) => <MenuItem key={node.id} value={String(node.id)}>{node.name} — {node.level?.name ?? 'Parent'}</MenuItem>)}
           </TextField>
           {selectedLevel && !loadingNodes && !parentCandidates.length && <Alert severity="info">No nodes from a higher level are available. This node will be a root node.</Alert>}
-          <TextField required label="Node name" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} inputProps={{ maxLength: 150 }} />
+          <TextField required multiline minRows={3} label="Node names" helperText="Enter one node name per line. All nodes will use the selected level and parent." value={form.names} onChange={(event) => setForm((current) => ({ ...current, names: event.target.value }))} inputProps={{ maxLength: 5000 }} />
           <TextField label="Code" value={form.code} onChange={(event) => setForm((current) => ({ ...current, code: event.target.value }))} inputProps={{ maxLength: 100 }} />
           <TextField select label="Status" value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as NodeForm['status'] }))}>
             <MenuItem value="active">Active</MenuItem>
@@ -111,7 +114,7 @@ export default function CreateNodeView() {
           </Stack>
           <Stack direction="row" justifyContent="flex-end" spacing={1}>
             <Button onClick={() => router.push('/country-hiearchy-node')}>Cancel</Button>
-            <Button type="submit" variant="contained" disabled={saving || loadingLevels || !companyId}>{saving ? 'Saving...' : 'Create node'}</Button>
+            <Button type="submit" variant="contained" disabled={saving || loadingLevels || !companyId}>{saving ? 'Saving...' : 'Create nodes'}</Button>
           </Stack>
         </Stack>
       </Card>

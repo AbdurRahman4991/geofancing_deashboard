@@ -23,7 +23,7 @@ type NodeForm = {
   company_id: string;
   hierarchy_level_id: string;
   parent_id: string;
-  name: string;
+  names: string;
   code: string;
   status: NodeStatus;
 };
@@ -49,7 +49,7 @@ export default function CreateNodeView() {
     company_id: COMPANY_ID ? String(COMPANY_ID) : '',
     hierarchy_level_id: '',
     parent_id: '',
-    name: '',
+    names: '',
     code: '',
     status: 'active',
   });
@@ -64,28 +64,31 @@ export default function CreateNodeView() {
 
   const handleSubmit = async () => {
     const nextErrors: Partial<Record<keyof NodeForm, string>> = {};
+    const names = form.names.split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
     if (!form.company_id) nextErrors.company_id = 'Logged-in user company is missing';
     if (!form.hierarchy_level_id) nextErrors.hierarchy_level_id = 'Hierarchy level is required';
-    if (!form.name.trim()) nextErrors.name = 'Node name is required';
+    if (!names.length) nextErrors.names = 'Enter at least one node name';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
     try {
-      await createNode({
-        company_id: COMPANY_ID,
-        hierarchy_level_id: Number(form.hierarchy_level_id),
-        parent_id: form.parent_id ? Number(form.parent_id) : null,
-        name: form.name.trim(),
-        code: form.code.trim() || null,
-        status: form.status,
-      }).unwrap();
+      for (const name of names) {
+        await createNode({
+          company_id: COMPANY_ID,
+          hierarchy_level_id: Number(form.hierarchy_level_id),
+          parent_id: form.parent_id ? Number(form.parent_id) : null,
+          name,
+          code: form.code.trim() || null,
+          status: form.status,
+        }).unwrap();
+      }
 
-      toast.success('Node created successfully');
+      toast.success(`${names.length} node${names.length === 1 ? '' : 's'} created successfully`);
       setForm((previous) => ({
         ...previous,
         hierarchy_level_id: '',
         parent_id: '',
-        name: '',
+        names: '',
         code: '',
         status: 'active',
       }));
@@ -173,14 +176,16 @@ export default function CreateNodeView() {
 
           <TextField
             required
-            label="Node Name"
-            value={form.name}
+            multiline
+            minRows={3}
+            label="Node Names"
+            value={form.names}
             onChange={(event) => {
-              setForm((previous) => ({ ...previous, name: event.target.value }));
-              setErrors((previous) => ({ ...previous, name: '' }));
+              setForm((previous) => ({ ...previous, names: event.target.value }));
+              setErrors((previous) => ({ ...previous, names: '' }));
             }}
-            error={!!errors.name}
-            helperText={errors.name}
+            error={!!errors.names}
+            helperText={errors.names || 'Enter one node name per line. All nodes use the selected level and parent.'}
             fullWidth
           />
 
@@ -208,7 +213,7 @@ export default function CreateNodeView() {
             onClick={handleSubmit}
             disabled={isCreating || isCompaniesLoading || isLevelsLoading}
           >
-            {isCreating ? 'Saving...' : 'Create Node'}
+            {isCreating ? 'Saving...' : 'Create Nodes'}
           </Button>
         </Stack>
       </Card>
