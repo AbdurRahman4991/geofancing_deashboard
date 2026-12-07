@@ -11,7 +11,10 @@ import { GITHUB_TAGS_URL } from '../../../redux/api/baseApi';
 
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
-import { useTheme } from '@mui/material/styles';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import { Icon } from '@iconify/react';
+import { useColorScheme, useTheme } from '@mui/material/styles';
 
 import { _langs, _notifications } from 'src/_mock';
 
@@ -55,6 +58,7 @@ export function DashboardLayout({
   layoutQuery = 'lg',
 }: DashboardLayoutProps) {
   const theme = useTheme();
+  const { mode, setMode } = useColorScheme();
 
   const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
   const [gitTags, setGitTags] = useState<string[]>([]);
@@ -119,6 +123,16 @@ export function DashboardLayout({
         <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0, sm: 0.75 } }}>
           {/** @slot Searchbar */}
           <Searchbar />
+
+          <Tooltip title={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+            <IconButton
+              aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}
+              color="inherit"
+            >
+              <Icon icon={mode === 'dark' ? 'solar:sun-bold' : 'solar:moon-bold'} width={22} />
+            </IconButton>
+          </Tooltip>
 
           <FormControl size="small" sx={{ minWidth: 130 }}>
             <InputLabel id="git-version-label">Version</InputLabel>

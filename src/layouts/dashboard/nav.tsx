@@ -193,6 +193,7 @@ export function NavDesktop({
         flexDirection: 'column',
         zIndex: 'var(--layout-nav-zIndex)',
         width: 'var(--layout-nav-vertical-width)',
+        bgcolor: theme.vars.palette.background.paper,
         borderRight: `1px solid ${varAlpha(
           theme.vars.palette.grey['500Channel'],
           0.12
@@ -246,6 +247,7 @@ export function NavMobile({
           px: 2.5,
           overflow: 'unset',
           width: 'var(--layout-nav-mobile-width)',
+          bgcolor: 'background.paper',
           ...sx,
         },
       }}

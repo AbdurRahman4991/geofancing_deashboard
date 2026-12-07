@@ -143,4 +143,23 @@ export const palette: Partial<Record<ThemeColorScheme, ColorSystemOptions['palet
     background: background.light,
     action: action.light,
   },
+  dark: {
+    ...basePalette,
+    text: {
+      primary: '#F4F6F8',
+      secondary: '#919EAB',
+      disabled: '#637381',
+    },
+    background: {
+      paper: '#1C252E',
+      default: '#141A21',
+      neutral: '#28323D',
+    },
+    action: {
+      ...baseAction,
+      active: '#919EAB',
+      hover: varAlpha(grey['500Channel'], 0.12),
+      selected: varAlpha(grey['500Channel'], 0.2),
+    },
+  },
 };
