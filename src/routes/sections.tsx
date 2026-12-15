@@ -144,6 +144,12 @@ export const Order = lazy(()=> import('src/sections/product/order/view/order-vie
 export const CreatOrder = lazy(() => import('src/sections/product/product-price/view/create-product-price'));
 export const EdiOrder = lazy(() => import('src/sections/product/product-price/view/update-product-price'));
 
+export const DeliveryChallan = lazy(()=> import('src/sections/delevery-challan/view/delivery-challan-view'));
+export const CreatDeliveryChallan = lazy(() => import('src/sections/delevery-challan/view/create-delivery-challan'));
+
+export const Invoice = lazy(()=> import('src/sections/invoice/view/invoice-view'));
+export const CreatInvoice = lazy(() => import('src/sections/invoice/view/create-invoice'));
+
 export const TourPlan = lazy(() => import('src/sections/toure-plan/view/view-toure-plan'));
 export const CreatTourPlan = lazy(() => import('src/sections/toure-plan/view/create-toure-plan'));
 export const EdiTourPlan = lazy(() => import('src/sections/toure-plan/view/update-toure-plan'));
@@ -229,8 +235,6 @@ export const routesSection: RouteObject[] = [
           { path: 'company-module/create-company-module', element: <CreateCompanyModule /> },
           { path: 'company-module/edit-company-module/:id', element: <EditCompanyModule /> },                    
 
-
-
           { path: 'permissions', element: <Permissions /> },
           { path: 'permissions/create-permission', element: <CreatePermission /> },
           { path: 'permissions/edit-permission/:id', element: <EditPermission /> },
@@ -290,6 +294,7 @@ export const routesSection: RouteObject[] = [
           { path: 'hierarchy/level', element: <Level /> },
           { path: 'hierarchy/create-level', element: <CreateLevel /> },
           { path: 'hierarchy/edit-level/:id', element: <EditLevel /> },
+          
           { path: 'hierarchy/node', element: <Node /> },
           { path: 'hierarchy/create-node', element: <CreateNode /> },
           { path: 'hierarchy/edit-node/:id', element: <EditNode /> },   
@@ -337,7 +342,13 @@ export const routesSection: RouteObject[] = [
 
           { path: 'order', element: <Order /> },
           { path: 'create/order', element: <CreatOrder /> },
-          { path: 'edit/order/:id', element: <EdiOrder /> }, 
+          { path: 'edit/order/:id', element: <EdiOrder /> },
+          
+          { path: 'delivery-challan', element: <DeliveryChallan /> },
+          { path: 'create/delivery-challan', element: <CreatDeliveryChallan /> },
+          
+          { path: 'invoice', element: <Invoice /> },
+          { path: 'create/invoice', element: <CreatInvoice /> },
 
           { path: 'tour-plan', element: <TourPlan /> },
           { path: 'create/tour-plan', element: <CreatTourPlan /> },

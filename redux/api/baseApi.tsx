@@ -48,6 +48,8 @@ export const api = createApi({
     'productStocks',
     'productPrices',
     'orders',
+    'deliveryChallans',
+    'invoices',
     'Notification',
     'MarketVisitReport',
     'AttendanceReport',
