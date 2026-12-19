@@ -43,6 +43,20 @@ export interface Invoice {
   notes?: string | null;
   challan?: DeliveryChallan & { order?: { id: number; order_number: string; geofence?: DocumentGeofence | null } };
   items: DocumentItem[];
+  payments?: InvoicePayment[];
+}
+
+export interface InvoicePayment {
+  id: number;
+  invoice_id: number;
+  received_by: number;
+  amount: string | number;
+  payment_date: string;
+  payment_method: 'cash' | 'bank_transfer' | 'mobile_banking' | 'card' | 'cheque' | 'other' | string;
+  reference_number?: string | null;
+  notes?: string | null;
+  received_by_user?: { id: number; name: string } | null;
+  receivedBy?: { id: number; name: string } | null;
 }
 
 interface Paginated<T> { data: T[]; current_page: number; per_page: number; total: number; last_page: number }
@@ -63,6 +77,15 @@ export interface CreateInvoiceArgs {
   invoice_date?: string;
   discount?: number;
   tax?: number;
+  notes?: string;
+}
+export interface InvoicePaymentArgs {
+  invoiceId: number;
+  company_id: number | string;
+  amount: number;
+  payment_date?: string;
+  payment_method: InvoicePayment['payment_method'];
+  reference_number?: string;
   notes?: string;
 }
 
@@ -89,6 +112,14 @@ export const deliveryDocumentService = api.injectEndpoints({
       query: ({ challanId, company_id, ...body }) => ({ url: `delivery-challans/${challanId}/invoice`, method: 'POST', params: { company_id }, body }),
       invalidatesTags: ['deliveryChallans', 'invoices'],
     }),
+    getInvoicePayments: builder.query<ListResponse<InvoicePayment>, { invoiceId: number; company_id: number | string }>({
+      query: ({ invoiceId, company_id }) => ({ url: `invoices/${invoiceId}/payments`, params: { company_id } }),
+      providesTags: (_result, _error, { invoiceId }) => [{ type: 'invoices', id: `payments-${invoiceId}` }],
+    }),
+    recordInvoicePayment: builder.mutation<{ message: string; data: Invoice }, InvoicePaymentArgs>({
+      query: ({ invoiceId, company_id, ...body }) => ({ url: `invoices/${invoiceId}/payments`, method: 'POST', params: { company_id }, body }),
+      invalidatesTags: (_result, _error, { invoiceId }) => ['invoices', { type: 'invoices', id: `payments-${invoiceId}` }],
+    }),
   }),
 });
 
@@ -97,4 +128,6 @@ export const {
   useCreateDeliveryChallanMutation,
   useGetInvoicesQuery,
   useCreateInvoiceMutation,
+  useGetInvoicePaymentsQuery,
+  useRecordInvoicePaymentMutation,
 } = deliveryDocumentService;
