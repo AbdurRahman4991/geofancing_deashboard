@@ -44,6 +44,7 @@ export const api = createApi({
     'subcategories',
     'brands',
     'units',
+    'warehouses',
     'products',
     'productStocks',
     'productPrices',

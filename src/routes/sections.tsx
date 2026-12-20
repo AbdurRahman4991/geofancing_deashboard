@@ -123,6 +123,10 @@ export const Product = lazy(()=> import('src/sections/product/new-product/view/v
 export const CreatProduct = lazy(() => import('src/sections/product/new-product/view/create-product'));
 export const EdiProduct = lazy(() => import('src/sections/product/new-product/view/update-product'));
 
+export const WareHouse = lazy(()=> import('src/sections/product/warehouse/view/warehouse-view'));
+export const CreatWareHouse = WareHouse;
+export const EditWareHouse = WareHouse;
+
 export const ProductStock = lazy(()=> import('src/sections/product/product-stock/view/view-product-stock'));
 export const CreatProductStock = lazy(() => import('src/sections/product/product-stock/view/create-product-stock'));
 export const EdiProductStock = lazy(() => import('src/sections/product/product-stock/view/update-product-stock'));
@@ -149,6 +153,9 @@ export const CreatDeliveryChallan = lazy(() => import('src/sections/delevery-cha
 
 export const Invoice = lazy(()=> import('src/sections/invoice/view/invoice-view'));
 export const CreatInvoice = lazy(() => import('src/sections/invoice/view/create-invoice'));
+
+export const SalesReturn = lazy(()=> import('src/sections/invoice/view/invoice-view'));
+export const CreatSalesReturn = lazy(() => import('src/sections/invoice/view/create-invoice'));
 
 export const TourPlan = lazy(() => import('src/sections/toure-plan/view/view-toure-plan'));
 export const CreatTourPlan = lazy(() => import('src/sections/toure-plan/view/create-toure-plan'));
@@ -323,6 +330,10 @@ export const routesSection: RouteObject[] = [
           { path: 'create/product', element: <CreatProduct /> },
           { path: 'edit/product/:id', element: <EdiProduct /> }, 
 
+          { path: 'warehouse', element: <WareHouse /> },
+          { path: 'create/warehouse', element: <CreatWareHouse /> },
+          { path: 'edit/warehouse/:id', element: <EditWareHouse /> },           
+
           { path: 'product-stock', element: <ProductStock /> },
           { path: 'create/product-stock', element: <CreatProductStock /> },
           { path: 'edit/product-stock/:id', element: <EdiProductStock /> },
@@ -349,6 +360,9 @@ export const routesSection: RouteObject[] = [
           
           { path: 'invoice', element: <Invoice /> },
           { path: 'create/invoice', element: <CreatInvoice /> },
+
+          { path: 'sales-return', element: <SalesReturn /> },
+          { path: 'create/sales-return', element: <CreateSalesReturn /> },          
 
           { path: 'tour-plan', element: <TourPlan /> },
           { path: 'create/tour-plan', element: <CreatTourPlan /> },
