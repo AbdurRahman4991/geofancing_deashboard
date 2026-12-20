@@ -65,6 +65,7 @@ export interface GetDocumentsParams { company_id: number | string; page?: number
 export interface CreateChallanArgs {
   orderId: number;
   company_id: number | string;
+  warehouse_id: number;
   challan_date?: string;
   receiver_name?: string;
   vehicle_number?: string;

@@ -154,8 +154,8 @@ export const CreatDeliveryChallan = lazy(() => import('src/sections/delevery-cha
 export const Invoice = lazy(()=> import('src/sections/invoice/view/invoice-view'));
 export const CreatInvoice = lazy(() => import('src/sections/invoice/view/create-invoice'));
 
-export const SalesReturn = lazy(()=> import('src/sections/invoice/view/invoice-view'));
-export const CreatSalesReturn = lazy(() => import('src/sections/invoice/view/create-invoice'));
+export const SalesReturn = lazy(()=> import('src/sections/sales-return/view/sales-return-view'));
+export const CreateSalesReturn = lazy(() => import('src/sections/sales-return/view/create-sales-return'));
 
 export const TourPlan = lazy(() => import('src/sections/toure-plan/view/view-toure-plan'));
 export const CreatTourPlan = lazy(() => import('src/sections/toure-plan/view/create-toure-plan'));
