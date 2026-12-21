@@ -35,6 +35,7 @@ export default function InvoiceView() {
   const [selected, setSelected] = useState<Invoice | null>(null);
   const [dialog, setDialog] = useState<'history' | 'record' | null>(null);
   const [amount, setAmount] = useState('');
+  const [paymentError, setPaymentError] = useState('');
   const [paymentDate, setPaymentDate] = useState(new Date().toISOString().slice(0, 10));
   const [method, setMethod] = useState('cash');
   const [reference, setReference] = useState('');
@@ -51,12 +52,13 @@ export default function InvoiceView() {
     setSelected(invoice);
     setDialog(mode);
     setAmount('');
+    setPaymentError('');
     setPaymentDate(new Date().toISOString().slice(0, 10));
     setMethod('cash');
     setReference('');
     setNotes('');
   };
-  const closeDialog = () => { setDialog(null); setSelected(null); };
+  const closeDialog = () => { setDialog(null); setSelected(null); setPaymentError(''); };
   const submitPayment = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!companyId || !selected) return;
@@ -68,25 +70,27 @@ export default function InvoiceView() {
       toast.success('Payment recorded');
       closeDialog();
     } catch (error: any) {
-      const firstError = Object.values(error?.data?.errors ?? {})[0];
-      toast.error(error?.data?.message || (Array.isArray(firstError) ? firstError[0] : '') || 'Could not record payment');
+      const amountErrors = error?.data?.errors?.amount;
+      const message = error?.data?.message || (Array.isArray(amountErrors) ? amountErrors[0] : '') || 'Could not record payment';
+      setPaymentError(message);
+      toast.error(message);
     }
   };
-  const balance = selected ? Number(selected.total) - Number(selected.paid_amount) : 0;
+  const balance = selected ? Number(selected.balance_due ?? Math.max(0, Number(selected.total) - Number(selected.paid_amount) - Number(selected.returned_amount ?? 0))) : 0;
 
   return <DashboardContent>
     <Box sx={{ mb: 4, display: 'flex', alignItems: 'center' }}><Typography variant="h4" sx={{ flexGrow: 1 }}>Invoices</Typography><Button component={RouterLink} to="/create/invoice" variant="contained">Create Invoice</Button></Box>
     {!companyId && <Alert severity="warning" sx={{ mb: 2 }}>Select a company to view invoices.</Alert>}
     {isError && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" onClick={() => refetch()}>Retry</Button>}>Could not load invoices. Check that the backend route is available.</Alert>}
-    <Card><Box sx={{ overflowX: 'auto' }}><Table sx={{ minWidth: 1050 }}><TableHead><TableRow>{['Invoice #', 'Date', 'Challan #', 'Order', 'Customer', 'Subtotal', 'Discount', 'Tax', 'Total', 'Paid', 'Balance', 'Status', 'Payments'].map((label) => <TableCell key={label}>{label}</TableCell>)}</TableRow></TableHead><TableBody>
+    <Card><Box sx={{ overflowX: 'auto' }}><Table sx={{ minWidth: 1250 }}><TableHead><TableRow>{['Invoice #', 'Date', 'Challan #', 'Order', 'Customer', 'Subtotal', 'Discount', 'Tax', 'Total', 'Paid', 'Returned', 'Balance due', 'Returns', 'Status', 'Payments'].map((label) => <TableCell key={label}>{label}</TableCell>)}</TableRow></TableHead><TableBody>
       {rows.map((row) => {
-        const outstanding = Math.max(0, Number(row.total) - Number(row.paid_amount));
+        const outstanding = Number(row.balance_due ?? Math.max(0, Number(row.total) - Number(row.paid_amount) - Number(row.returned_amount ?? 0)));
         return <TableRow key={row.id} hover>
-          <TableCell>{row.invoice_number}</TableCell><TableCell>{row.invoice_date}</TableCell><TableCell>{row.challan?.challan_number ?? `#${row.delivery_challan_id}`}</TableCell><TableCell>{row.challan?.order?.order_number ?? '—'}</TableCell><TableCell>{row.challan?.order?.geofence?.firm_name ?? '—'}</TableCell><TableCell>{money(row.subtotal)}</TableCell><TableCell>{money(row.discount)}</TableCell><TableCell>{money(row.tax)}</TableCell><TableCell>{money(row.total)}</TableCell><TableCell>{money(row.paid_amount)}</TableCell><TableCell>{money(outstanding)}</TableCell><TableCell><Chip size="small" label={row.status} color={row.status === 'paid' ? 'success' : row.status === 'partial' ? 'warning' : 'default'} /></TableCell>
+          <TableCell>{row.invoice_number}</TableCell><TableCell>{row.invoice_date}</TableCell><TableCell>{row.challan?.challan_number ?? `#${row.delivery_challan_id}`}</TableCell><TableCell>{row.challan?.order?.order_number ?? '—'}</TableCell><TableCell>{row.challan?.order?.geofence?.firm_name ?? '—'}</TableCell><TableCell>{money(row.subtotal)}</TableCell><TableCell>{money(row.discount)}</TableCell><TableCell>{money(row.tax)}</TableCell><TableCell>{money(row.total)}</TableCell><TableCell>{money(row.paid_amount)}</TableCell><TableCell>{money(row.returned_amount)}</TableCell><TableCell>{money(outstanding)}</TableCell><TableCell>{(row.sales_returns?.length ?? 0) ? <Stack spacing={0.5}>{row.sales_returns!.map((salesReturn) => <Typography key={salesReturn.id} variant="caption" title={salesReturn.reason ?? undefined}>{salesReturn.return_number} · {money(salesReturn.return_amount)}</Typography>)}</Stack> : '—'}</TableCell><TableCell><Chip size="small" label={row.status} color={row.status === 'paid' ? 'success' : row.status === 'partial' ? 'warning' : 'default'} /></TableCell>
           <TableCell><Stack direction="row" spacing={1}><Button size="small" onClick={() => openDialog(row, 'history')}>History</Button>{outstanding > 0 && <Button size="small" variant="outlined" onClick={() => openDialog(row, 'record')}>Record</Button>}</Stack></TableCell>
         </TableRow>;
       })}
-      {!rows.length && !isLoading && <TableRow><TableCell colSpan={13} align="center">No invoices found.</TableCell></TableRow>}
+      {!rows.length && !isLoading && <TableRow><TableCell colSpan={15} align="center">No invoices found.</TableCell></TableRow>}
     </TableBody></Table></Box><TablePagination component="div" page={page} count={data?.data.total ?? 0} rowsPerPage={10} rowsPerPageOptions={[10]} onPageChange={(_, next) => setPage(next)} /></Card>
 
     <Dialog open={Boolean(dialog)} onClose={closeDialog} fullWidth maxWidth="sm">
@@ -108,7 +112,8 @@ export default function InvoiceView() {
         <DialogTitle>Record payment · {selected?.invoice_number}</DialogTitle>
         <DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
           <Alert severity="info">Outstanding balance: {money(balance)}</Alert>
-          <TextField label="Amount" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} required inputProps={{ min: 0.01, max: balance, step: '0.01' }} />
+          {paymentError && <Alert severity="error">{paymentError}</Alert>}
+          <TextField label="Amount" type="number" value={amount} onChange={(event) => { setAmount(event.target.value); setPaymentError(''); }} required error={Boolean(paymentError)} helperText={paymentError || `Maximum payment: ${money(balance)}`} inputProps={{ min: 0.01, max: balance, step: '0.01' }} />
           <TextField label="Payment date" type="date" value={paymentDate} onChange={(event) => setPaymentDate(event.target.value)} required InputLabelProps={{ shrink: true }} />
           <TextField select label="Payment method" value={method} onChange={(event) => setMethod(event.target.value)} required>{paymentMethods.map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}</TextField>
           <TextField label="Reference number" value={reference} onChange={(event) => setReference(event.target.value)} />

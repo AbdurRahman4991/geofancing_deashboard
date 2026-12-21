@@ -12,7 +12,7 @@ import { toast } from 'react-toastify';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { getCurrentCompanyId } from 'src/utils/auth';
 import { useGetInvoicesQuery } from '../../../../redux/service/deliveryDocumentService';
-import { useCreateSalesReturnMutation, useGetSalesReturnsQuery } from '../../../../redux/service/salesReturnService';
+import { useCreateSalesReturnMutation } from '../../../../redux/service/salesReturnService';
 
 export default function CreateSalesReturn() {
   const companyId = getCurrentCompanyId();
@@ -23,13 +23,11 @@ export default function CreateSalesReturn() {
   const [quantities, setQuantities] = useState<Record<number, string>>({});
   const { data: invoicesResponse, isLoading: invoicesLoading } = useGetInvoicesQuery({ company_id: companyId, per_page: 100 }, { skip: !companyId });
   const invoice = invoicesResponse?.data.data.find((item) => item.id === Number(invoiceId));
-  const { data: previousResponse } = useGetSalesReturnsQuery({ company_id: companyId, invoice_id: Number(invoiceId), per_page: 100 }, { skip: !companyId || !invoiceId });
-  const previousReturns = previousResponse?.data.data ?? [];
   const alreadyReturned = useMemo(() => {
     const totals: Record<number, number> = {};
-    previousReturns.forEach((item) => item.items.forEach((line) => { totals[line.invoice_item_id] = (totals[line.invoice_item_id] ?? 0) + Number(line.quantity); }));
+    (invoice?.sales_returns ?? []).forEach((item) => item.items.forEach((line) => { totals[line.invoice_item_id] = (totals[line.invoice_item_id] ?? 0) + Number(line.quantity); }));
     return totals;
-  }, [previousReturns]);
+  }, [invoice]);
   const [createReturn, { isLoading: saving }] = useCreateSalesReturnMutation();
   const selectedItems = (invoice?.items ?? []).map((item) => ({ invoice_item_id: item.id, quantity: Number(quantities[item.id] || 0) })).filter((item) => item.quantity > 0);
   const submit = async (event: React.FormEvent) => {
@@ -47,9 +45,9 @@ export default function CreateSalesReturn() {
   return <DashboardContent><Box sx={{ mb: 3 }}><Typography variant="h4">Create Sales Return</Typography></Box><Card sx={{ p: 3, maxWidth: 900 }}><Box component="form" onSubmit={submit}><Stack spacing={2.5}>
     {!companyId && <Alert severity="warning">Select a company before creating a return.</Alert>}
     <TextField select label="Invoice" value={invoiceId} onChange={(event) => { setInvoiceId(event.target.value); setQuantities({}); }} required disabled={invoicesLoading || !invoicesResponse?.data.data.length} helperText={!invoicesLoading && !invoicesResponse?.data.data.length ? 'No invoices found.' : undefined}>
-      {(invoicesResponse?.data.data ?? []).map((item) => <MenuItem key={item.id} value={item.id}>{item.invoice_number} · {item.challan?.order?.geofence?.firm_name ?? `Invoice #${item.id}`}</MenuItem>)}
+      {(invoicesResponse?.data.data ?? []).map((item) => <MenuItem key={item.id} value={item.id}>{item.invoice_number} · {item.challan?.order?.geofence?.firm_name ?? `Invoice #${item.id}`} · Returned {Number(item.returned_amount ?? 0).toFixed(2)} · Due {Number(item.balance_due ?? Math.max(0, Number(item.total) - Number(item.paid_amount) - Number(item.returned_amount ?? 0))).toFixed(2)} · {item.sales_returns?.length ?? 0} return(s)</MenuItem>)}
     </TextField>
-    {invoice && <Box><Typography variant="subtitle1" sx={{ mb: 1 }}>Choose returned quantities</Typography><Stack spacing={1.5}>{invoice.items.map((item) => {
+    {invoice && <Box><Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Invoice {invoice.invoice_number} · Total {Number(invoice.total).toFixed(2)} · Returned {Number(invoice.returned_amount ?? 0).toFixed(2)} · Balance due {Number(invoice.balance_due ?? Math.max(0, Number(invoice.total) - Number(invoice.paid_amount) - Number(invoice.returned_amount ?? 0))).toFixed(2)}</Typography>{(invoice.sales_returns?.length ?? 0) > 0 && <Stack spacing={1} sx={{ mb: 2 }}>{invoice.sales_returns!.map((salesReturn) => <Alert key={salesReturn.id} severity="info">{salesReturn.return_number} · {salesReturn.return_date} · Amount {Number(salesReturn.return_amount).toFixed(2)}{salesReturn.reason ? ` · ${salesReturn.reason}` : ''}</Alert>)}</Stack>}<Typography variant="subtitle1" sx={{ mb: 1 }}>Choose returned quantities</Typography><Stack spacing={1.5}>{invoice.items.map((item) => {
       const remaining = Math.max(0, Number(item.quantity) - (alreadyReturned[item.id] ?? 0));
       return <TextField key={item.id} label={`${item.product?.product_name ?? `Product #${item.product_id}`} · available ${remaining}`} type="number" value={quantities[item.id] ?? ''} onChange={(event) => setQuantities({ ...quantities, [item.id]: event.target.value })} inputProps={{ min: 0, max: remaining, step: '0.001' }} disabled={remaining <= 0} />;
     })}</Stack><Alert severity="info" sx={{ mt: 2 }}>Returned items are added back to the warehouse assigned to the invoice delivery challan. The backend calculates the return amount and updates invoice balance.</Alert></Box>}

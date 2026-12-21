@@ -39,11 +39,25 @@ export interface Invoice {
   tax: string | number;
   total: string | number;
   paid_amount: string | number;
+  returned_amount?: string | number;
+  balance_due?: string | number;
+  customer_credit?: string | number;
   status: string;
   notes?: string | null;
   challan?: DeliveryChallan & { order?: { id: number; order_number: string; geofence?: DocumentGeofence | null } };
   items: DocumentItem[];
   payments?: InvoicePayment[];
+  sales_returns?: InvoiceSalesReturn[];
+}
+
+export interface InvoiceSalesReturn {
+  id: number;
+  invoice_id: number;
+  return_number: string;
+  return_date: string;
+  return_amount: string | number;
+  reason?: string | null;
+  items: Array<DocumentItem & { sales_return_id: number; invoice_item_id: number }>;
 }
 
 export interface InvoicePayment {
