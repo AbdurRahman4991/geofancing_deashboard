@@ -22,7 +22,7 @@ import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { getCurrentCompanyId } from 'src/utils/auth';
-import { useGetInvoicesQuery, useGetInvoicePaymentsQuery, useRecordInvoicePaymentMutation, type Invoice } from '../../../../redux/service/deliveryDocumentService';
+import { useGetInvoicesQuery, useGetInvoicePaymentsQuery, useLazyPrintInvoiceQuery, useRecordInvoicePaymentMutation, type Invoice } from '../../../../redux/service/deliveryDocumentService';
 
 const money = (value: number | string) => Number(value || 0).toFixed(2);
 const paymentMethods = [
@@ -48,6 +48,7 @@ export default function InvoiceView() {
     { skip: !companyId || dialog !== 'history' || !selected }
   );
   const [recordPayment, { isLoading: saving }] = useRecordInvoicePaymentMutation();
+  const [printInvoice, { isFetching: printing }] = useLazyPrintInvoiceQuery();
   const openDialog = (invoice: Invoice, mode: 'history' | 'record') => {
     setSelected(invoice);
     setDialog(mode);
@@ -59,6 +60,21 @@ export default function InvoiceView() {
     setNotes('');
   };
   const closeDialog = () => { setDialog(null); setSelected(null); setPaymentError(''); };
+  const handlePrint = async (invoiceId: number) => {
+    if (!companyId) return;
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) { toast.error('Allow pop-ups to open the invoice.'); return; }
+    printWindow.document.title = 'Preparing invoice…';
+    try {
+      const pdf = await printInvoice({ id: invoiceId, company_id: companyId }).unwrap();
+      const pdfUrl = URL.createObjectURL(pdf);
+      printWindow.location.href = pdfUrl;
+      window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 60_000);
+    } catch {
+      printWindow.close();
+      toast.error('Could not open the invoice PDF.');
+    }
+  };
   const submitPayment = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!companyId || !selected) return;
@@ -87,7 +103,7 @@ export default function InvoiceView() {
         const outstanding = Number(row.balance_due ?? Math.max(0, Number(row.total) - Number(row.paid_amount) - Number(row.returned_amount ?? 0)));
         return <TableRow key={row.id} hover>
           <TableCell>{row.invoice_number}</TableCell><TableCell>{row.invoice_date}</TableCell><TableCell>{row.challan?.challan_number ?? `#${row.delivery_challan_id}`}</TableCell><TableCell>{row.challan?.order?.order_number ?? '—'}</TableCell><TableCell>{row.challan?.order?.geofence?.firm_name ?? '—'}</TableCell><TableCell>{money(row.subtotal)}</TableCell><TableCell>{money(row.discount)}</TableCell><TableCell>{money(row.tax)}</TableCell><TableCell>{money(row.total)}</TableCell><TableCell>{money(row.paid_amount)}</TableCell><TableCell>{money(row.returned_amount)}</TableCell><TableCell>{money(outstanding)}</TableCell><TableCell>{(row.sales_returns?.length ?? 0) ? <Stack spacing={0.5}>{row.sales_returns!.map((salesReturn) => <Typography key={salesReturn.id} variant="caption" title={salesReturn.reason ?? undefined}>{salesReturn.return_number} · {money(salesReturn.return_amount)}</Typography>)}</Stack> : '—'}</TableCell><TableCell><Chip size="small" label={row.status} color={row.status === 'paid' ? 'success' : row.status === 'partial' ? 'warning' : 'default'} /></TableCell>
-          <TableCell><Stack direction="row" spacing={1}><Button size="small" onClick={() => openDialog(row, 'history')}>History</Button>{outstanding > 0 && <Button size="small" variant="outlined" onClick={() => openDialog(row, 'record')}>Record</Button>}</Stack></TableCell>
+          <TableCell><Stack direction="row" spacing={1}><Button size="small" onClick={() => handlePrint(row.id)} disabled={printing}>Print</Button><Button size="small" onClick={() => openDialog(row, 'history')}>History</Button>{outstanding > 0 && <Button size="small" variant="outlined" onClick={() => openDialog(row, 'record')}>Record</Button>}</Stack></TableCell>
         </TableRow>;
       })}
       {!rows.length && !isLoading && <TableRow><TableCell colSpan={15} align="center">No invoices found.</TableCell></TableRow>}

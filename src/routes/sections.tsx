@@ -157,6 +157,9 @@ export const CreatInvoice = lazy(() => import('src/sections/invoice/view/create-
 export const SalesReturn = lazy(()=> import('src/sections/sales-return/view/sales-return-view'));
 export const CreateSalesReturn = lazy(() => import('src/sections/sales-return/view/create-sales-return'));
 
+export const CustomerLedger = lazy(()=> import('src/sections/customer-ledger/view/customer-ledger-view'));
+export const SingleCustomerLedger = lazy(() => import('src/sections/customer-ledger/view/single-customer-ledger-view'));
+
 export const TourPlan = lazy(() => import('src/sections/toure-plan/view/view-toure-plan'));
 export const CreatTourPlan = lazy(() => import('src/sections/toure-plan/view/create-toure-plan'));
 export const EdiTourPlan = lazy(() => import('src/sections/toure-plan/view/update-toure-plan'));
@@ -362,7 +365,10 @@ export const routesSection: RouteObject[] = [
           { path: 'create/invoice', element: <CreatInvoice /> },
 
           { path: 'sales-return', element: <SalesReturn /> },
-          { path: 'create/sales-return', element: <CreateSalesReturn /> },          
+          { path: 'create/sales-return', element: <CreateSalesReturn /> },
+
+          { path: 'customers-ledger', element: <CustomerLedger /> },
+          { path: 'single-customers-ledger/:customerId', element: <SingleCustomerLedger /> },
 
           { path: 'tour-plan', element: <TourPlan /> },
           { path: 'create/tour-plan', element: <CreatTourPlan /> },

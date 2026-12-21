@@ -110,6 +110,9 @@ export const deliveryDocumentService = api.injectEndpoints({
       query: ({ company_id, page = 1, per_page = 10 }) => ({ url: 'delivery-challans', params: { company_id, page, per_page } }),
       providesTags: ['deliveryChallans'],
     }),
+    printDeliveryChallan: builder.query<Blob, { id: number; company_id: number | string }>({
+      query: ({ id, company_id }) => ({ url: `delivery-challans/${id}/print`, params: { company_id }, responseHandler: (response) => response.blob() }),
+    }),
     createDeliveryChallan: builder.mutation<{ message: string; data: DeliveryChallan }, CreateChallanArgs>({
       query: ({ orderId, company_id, ...body }) => ({
         url: `orders/${orderId}/delivery-challans`,
@@ -122,6 +125,9 @@ export const deliveryDocumentService = api.injectEndpoints({
     getInvoices: builder.query<ListResponse<Invoice>, GetDocumentsParams>({
       query: ({ company_id, page = 1, per_page = 10 }) => ({ url: 'invoices', params: { company_id, page, per_page } }),
       providesTags: ['invoices'],
+    }),
+    printInvoice: builder.query<Blob, { id: number; company_id: number | string }>({
+      query: ({ id, company_id }) => ({ url: `invoices/${id}/print`, params: { company_id }, responseHandler: (response) => response.blob() }),
     }),
     createInvoice: builder.mutation<{ message: string; data: Invoice }, CreateInvoiceArgs>({
       query: ({ challanId, company_id, ...body }) => ({ url: `delivery-challans/${challanId}/invoice`, method: 'POST', params: { company_id }, body }),
@@ -140,8 +146,10 @@ export const deliveryDocumentService = api.injectEndpoints({
 
 export const {
   useGetDeliveryChallansQuery,
+  useLazyPrintDeliveryChallanQuery,
   useCreateDeliveryChallanMutation,
   useGetInvoicesQuery,
+  useLazyPrintInvoiceQuery,
   useCreateInvoiceMutation,
   useGetInvoicePaymentsQuery,
   useRecordInvoicePaymentMutation,
