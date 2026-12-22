@@ -14,7 +14,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { getCurrentCompanyId } from 'src/utils/auth';
-import { useGetCustomerLedgerDetailQuery, type CustomerLedgerDetail } from '../../../../redux/service/customerLedgerService';
+import { useExportCustomerLedgerPdfMutation, useGetCustomerLedgerDetailQuery, type CustomerLedgerDetail } from '../../../../redux/service/customerLedgerService';
 
 const money = (value: number | string) => Number(value || 0).toFixed(2);
 const unwrap = (value: { message?: string; data: CustomerLedgerDetail } | CustomerLedgerDetail | undefined): CustomerLedgerDetail | undefined => value && 'data' in value ? value.data : value as CustomerLedgerDetail | undefined;
@@ -27,10 +27,27 @@ export default function SingleCustomerLedgerView() {
   const [toInput, setToInput] = useState('');
   const [period, setPeriod] = useState<{ from?: string; to?: string }>({});
   const { data, isLoading, isError, refetch } = useGetCustomerLedgerDetailQuery({ customerId, company_id: companyId, ...period }, { skip: !companyId || !customerId });
+  const [exportPdf, { isLoading: isExporting, isError: isExportError }] = useExportCustomerLedgerPdfMutation();
   const ledger = unwrap(data);
+  const handlePdfDownload = async () => {
+    try {
+      const file = await exportPdf({ customerId, company_id: companyId, ...period }).unwrap();
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `customer_ledger_${customerId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Could not download the customer ledger PDF.', error);
+    }
+  };
 
   return <DashboardContent>
-    <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}><Typography variant="h4" sx={{ flexGrow: 1 }}>Customer Ledger</Typography><Button component={RouterLink} to="/customers-ledger">All customers</Button></Box>
+    <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}><Typography variant="h4" sx={{ flexGrow: 1 }}>Customer Ledger</Typography>{ledger && <Button variant="contained" onClick={handlePdfDownload} disabled={isExporting || !companyId}>{isExporting ? 'Preparing PDF...' : 'Download PDF'}</Button>}<Button component={RouterLink} to="/customers-ledger">All customers</Button></Box>
+    {isExportError && <Alert severity="error" sx={{ mb: 2 }}>Could not download the customer ledger PDF. Please try again.</Alert>}
     {!companyId && <Alert severity="warning" sx={{ mb: 2 }}>Select a company to view customer ledger.</Alert>}
     {isError && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" onClick={() => refetch()}>Retry</Button>}>Could not load this customer ledger.</Alert>}
     {ledger && <>

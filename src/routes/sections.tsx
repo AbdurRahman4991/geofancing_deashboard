@@ -143,6 +143,7 @@ export const EmployeeAttendanceSummary = lazy(() => import('src/sections/report/
 export const EmployeeVisitReport = lazy(() => import('src/sections/report/employee-visit-report'));
 export const MonthlyPerformanceReport = lazy(() => import('src/sections/report/monthly-performance-report'));
 export const GeofenceMapReport = lazy(() => import('src/sections/report/geofence-map-report'));
+export const CustomerLedgerReport = lazy(() => import('src/sections/report/customer-ledger-report'));
 
 export const Order = lazy(()=> import('src/sections/product/order/view/order-view'));
 export const CreatOrder = lazy(() => import('src/sections/product/product-price/view/create-product-price'));
@@ -276,8 +277,8 @@ export const routesSection: RouteObject[] = [
           { path: 'division/edit-division/:id', element: <DivisionEdit /> },
           
           { path: 'section', element: <Section /> },
-           { path: 'section/create-section', element: <SectionCreate /> },
-           { path: 'section/edit-section/:id', element: <SectionEdit /> },
+          { path: 'section/create-section', element: <SectionCreate /> },
+          { path: 'section/edit-section/:id', element: <SectionEdit /> },
 
           { path: 'buisness-unit', element: <BuisnessUnit /> },
           { path: 'buisness-unit/create-buisness-unit', element: <BuisnessUnitCreate /> },
@@ -353,6 +354,7 @@ export const routesSection: RouteObject[] = [
           { path: 'report/employee-visit-report', element: <EmployeeVisitReport /> },
           { path: 'report/monthly-performance-report', element: <MonthlyPerformanceReport /> },
           { path: 'report/geofence-map', element: <GeofenceMapReport /> },
+          { path: 'report/customer-ledger-report', element: <CustomerLedgerReport /> },
 
           { path: 'order', element: <Order /> },
           { path: 'create/order', element: <CreatOrder /> },

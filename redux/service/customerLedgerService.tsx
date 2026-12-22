@@ -54,7 +54,14 @@ export const customerLedgerService = api.injectEndpoints({
       }),
       providesTags: ['invoices', 'salesReturns'],
     }),
+    exportCustomerLedgerPdf: builder.mutation<Blob, CustomerLedgerDetailParams>({
+      query: ({ customerId, company_id, from, to }) => ({
+        url: `customers/${customerId}/ledger`,
+        params: { company_id, export: 'pdf', ...(from ? { from } : {}), ...(to ? { to } : {}) },
+        responseHandler: (response) => response.blob(),
+      }),
+    }),
   }),
 });
 
-export const { useGetCustomerLedgerQuery, useGetCustomerLedgerDetailQuery } = customerLedgerService;
+export const { useGetCustomerLedgerQuery, useGetCustomerLedgerDetailQuery, useExportCustomerLedgerPdfMutation } = customerLedgerService;
