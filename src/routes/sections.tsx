@@ -179,6 +179,17 @@ export const EdiApprovalWorkflows = lazy(() => import('src/sections/approval/vie
 export const PendingApprovals = lazy(() => import('src/sections/approval/view/pending-approvals'));
 export const ApprovalDetail = lazy(() => import('src/sections/approval/view/approval-detail'));
 
+// Meal Managment System //
+
+export const MealType = lazy(() => import('src/sections/MealModule/MealType/view/meal-type-view'));
+export const CreatMealType = lazy(() => import('src/sections/MealModule/MealType/view/create-meal-type'));
+export const EditMealType = lazy(() => import('src/sections/MealModule/MealType/view/update-meal-type'));
+
+export const MealMenu = lazy(() => import('src/sections/MealModule/MealMenu/view/meal-menu-view'));
+export const CreatMealMenu = lazy(() => import('src/sections/MealModule/MealMenu/view/create-meal-menu'));
+export const EditMealMenu = lazy(() => import('src/sections/MealModule/MealMenu/view/update-meal-menu'));
+
+export const Booking = lazy(() => import('src/sections/MealModule/Booking/view/meal-booking-view'));
 
 export const SignInPage = lazy(() => import('src/pages/sign-in'));
 export const ProductsPage = lazy(() => import('src/pages/products'));
@@ -390,6 +401,18 @@ export const routesSection: RouteObject[] = [
           { path: 'approvals/pending', element: <PendingApprovals /> },
           { path: 'approvals/:id', element: <ApprovalDetail /> },
 
+          // Meal Management System // 
+
+          { path: 'meal-type', element: <MealType /> },
+          { path: 'create/meal-type', element: <CreatMealType /> },
+          { path: 'edit/meal-type/:id', element: <EditMealType /> },
+
+          { path: 'meal-menu', element: <MealMenu /> },
+          { path: 'create/meal-menu', element: <CreatMealMenu /> },
+          { path: 'edit/meal-menu/:id', element: <EditMealMenu /> },
+          
+          { path: 'booking', element: <Booking /> },
+
           { path: 'products', element: <ProductsPage /> },
           { path: 'blog', element: <BlogPage /> },
         ],
@@ -419,6 +442,3 @@ export const routesSection: RouteObject[] = [
     element: <Page404 />,
   },
 ];
-
-
-

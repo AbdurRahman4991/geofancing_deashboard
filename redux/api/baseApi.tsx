@@ -72,6 +72,9 @@ export const api = createApi({
     'divisions',
     'businessUnits',
     'natureOfEmployments',
+    'mealTypes',
+    'mealMenus',
+    'mealBookings',
   ],
 });
 
