@@ -194,6 +194,7 @@ export const Booking = lazy(() => import('src/sections/MealModule/Booking/view/m
 export const MealPrice = lazy(() => import('src/sections/MealModule/MealPricing/view/meal-pricing-view'));
 export const CreatMealPrice = lazy(() => import('src/sections/MealModule/MealPricing/view/create-meal-pricing'));
 export const EditMealPrice = lazy(() => import('src/sections/MealModule/MealPricing/view/update-meal-pricing'));
+export const MealBilling = lazy(() => import('src/sections/MealModule/MealBilling/view/meal-billing-view'));
 
 export const SignInPage = lazy(() => import('src/pages/sign-in'));
 export const ProductsPage = lazy(() => import('src/pages/products'));
@@ -420,6 +421,7 @@ export const routesSection: RouteObject[] = [
           { path: 'meal-price', element: <MealPrice /> },
           { path: 'create/meal-price', element: <CreatMealPrice /> },
           { path: 'edit/meal-price/:id', element: <EditMealPrice /> },          
+          { path: 'meal-billing', element: <MealBilling /> },
 
           { path: 'products', element: <ProductsPage /> },
           { path: 'blog', element: <BlogPage /> },

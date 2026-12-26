@@ -76,6 +76,7 @@ export const api = createApi({
     'mealMenus',
     'mealBookings',
     'mealPricings',
+    'mealBills',
   ],
 });
 

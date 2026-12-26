@@ -28,6 +28,7 @@ const localIconByKeyword: Array<[string, string]> = [
   ['business Unit', 	'ic-business-unit'],
   ['nature of Employment', 	'ic-employment'],
   ['employee', 	'ic-employee'],
+  ['meal', 'ic-product'],
   ['users', 	'ic-users'],
 ];
 
@@ -93,6 +94,14 @@ export function buildNavData(menus: Menu[]): NavItem[] {
       icon: getNavIcon(group.title),
       children: group.items,
     }));
+
+  const hasMealBillingRoute = activeMenus.some((menu) => normalizePath(menu.route)?.replace(/\/$/, '') === '/meal-billing');
+  if (!hasMealBillingRoute) {
+    const mealGroup = dynamicGroups.find((group) => group.title.toLowerCase().includes('meal'));
+    const mealBillsItem: NavItem = { title: 'Meal Billing', path: '/meal-billing', icon: getNavIcon('meal billing') };
+    if (mealGroup) mealGroup.children.push(mealBillsItem);
+    else dynamicGroups.push({ title: 'Meal Management', icon: getNavIcon('meal management'), children: [mealBillsItem] });
+  }
 
   return [
     { title: 'Dashboard', path: '/', icon: icon('ic-dashboard') },
